@@ -2,29 +2,36 @@
 package config
 
 import (
+	"errors"
 	"os"
 	"strings"
 )
 
 // Config agrupa los parametros de ejecucion del servidor.
-//
-// Paso 1: la API todavia no habla con PostgreSQL, asi que solo necesita el
-// puerto y los origenes permitidos por CORS. DATABASE_URL llega en el paso 2.
 type Config struct {
 	Puerto       string
+	BaseDatosURL string
 	CORSOrigenes []string
 }
 
-// Cargar lee las variables de entorno y aplica los valores por defecto.
+// Cargar lee y valida las variables de entorno requeridas.
 func Cargar() (Config, error) {
 	puerto := strings.TrimSpace(os.Getenv("PORT"))
 	if puerto == "" {
 		puerto = "8080"
 	}
 
+	baseDatosURL := strings.TrimSpace(os.Getenv("DATABASE_URL"))
+	if baseDatosURL == "" {
+		return Config{}, errors.New("la variable de entorno DATABASE_URL es obligatoria")
+	}
+
+	origenes := parsearOrigenes(os.Getenv("CORS_ORIGENES"))
+
 	return Config{
 		Puerto:       puerto,
-		CORSOrigenes: parsearOrigenes(os.Getenv("CORS_ORIGENES")),
+		BaseDatosURL: baseDatosURL,
+		CORSOrigenes: origenes,
 	}, nil
 }
 
@@ -32,7 +39,8 @@ func parsearOrigenes(crudo string) []string {
 	partes := strings.Split(crudo, ",")
 	origenes := make([]string, 0, len(partes))
 	for _, parte := range partes {
-		if limpio := strings.TrimSpace(parte); limpio != "" {
+		limpio := strings.TrimSpace(parte)
+		if limpio != "" {
 			origenes = append(origenes, limpio)
 		}
 	}
@@ -41,3 +49,4 @@ func parsearOrigenes(crudo string) []string {
 	}
 	return origenes
 }
+

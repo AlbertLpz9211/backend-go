@@ -4,21 +4,17 @@ package httpapi
 import (
 	"net/http"
 
+	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/service"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
 )
 
 // NuevoEnrutador construye el enrutador HTTP principal de la API.
-//
-// Paso 1: solo GET /salud. Lo demas lo va a pedir el cliente en el paso 2.
-func NuevoEnrutador(origenesCORS []string) chi.Router {
+func NuevoEnrutador(svc *service.TareaService, origenesCORS []string) chi.Router {
 	r := chi.NewRouter()
 
 	r.Use(middlewareRequestID)
-	// Sin esto el navegador bloquea TODAS las peticiones del cliente, aunque
-	// con curl funcionen. Location, X-Request-ID y Retry-After van en
-	// ExposedHeaders porque si no, JavaScript no las puede leer aunque lleguen.
 	r.Use(cors.Handler(cors.Options{
 		AllowedOrigins: origenesCORS,
 		AllowedMethods: []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
@@ -39,5 +35,16 @@ func NuevoEnrutador(origenesCORS []string) chi.Router {
 		responderJSON(w, http.StatusOK, map[string]string{"estado": "ok"})
 	})
 
+	h := nuevoTareasHandler(svc)
+	r.Route("/api/tareas", func(r chi.Router) {
+		r.Get("/", h.listar)
+		r.Post("/", h.crear)
+		r.Get("/{id}", h.obtener)
+		r.Put("/{id}", h.actualizar)
+		r.Patch("/{id}", h.actualizarParcial)
+		r.Delete("/{id}", h.eliminar)
+	})
+
 	return r
 }
+

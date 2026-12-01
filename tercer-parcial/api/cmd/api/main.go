@@ -14,6 +14,9 @@ import (
 
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/config"
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/httpapi"
+	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/repository"
+	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/service"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func main() {
@@ -32,8 +35,21 @@ func ejecutar() error {
 	ctx, detener := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer detener()
 
-	// Paso 1: todavia no hay base de datos. El enrutador solo sirve /salud.
-	enrutador := httpapi.NuevoEnrutador(cfg.CORSOrigenes)
+	pool, err := pgxpool.New(ctx, cfg.BaseDatosURL)
+	if err != nil {
+		return fmt.Errorf("no se pudo crear el pool de conexiones a PostgreSQL: %w", err)
+	}
+	defer pool.Close()
+
+	ctxPing, cancelarPing := context.WithTimeout(ctx, 5*time.Second)
+	defer cancelarPing()
+	if err := pool.Ping(ctxPing); err != nil {
+		return fmt.Errorf("no se pudo conectar a PostgreSQL: %w", err)
+	}
+
+	repo := repository.NuevoTareaRepoPG(pool)
+	svc := service.NuevoTareaService(repo)
+	enrutador := httpapi.NuevoEnrutador(svc, cfg.CORSOrigenes)
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Puerto,
@@ -67,3 +83,4 @@ func ejecutar() error {
 		return nil
 	}
 }
+

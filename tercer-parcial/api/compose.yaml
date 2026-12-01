@@ -1,0 +1,49 @@
+services:
+  # Base de datos PostgreSQL 17 (todavia vacia en el paso 1)
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: tareas
+      POSTGRES_PASSWORD: tareas
+      POSTGRES_DB: tareas
+    # Paso 1: la base se levanta pero la API todavia no la usa. El esquema y
+    # la semilla llegan en el paso 2, como migraciones.
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U tareas -d tareas"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    ports:
+      - "5432:5432"
+
+  # API REST en Go compilada con el Dockerfile multietapa.
+  # Nota: si en lugar de imagen compilada se usa una imagen golang con comando,
+  # usar: sh -c "go build -o /tmp/api ./cmd/api && exec /tmp/api" (y NO go run).
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: "8080"
+      CORS_ORIGENES: http://localhost:5173,http://localhost:8081
+    ports:
+      - "8080:8080"
+
+  # Cliente web opcional: levantar con "docker compose --profile cliente up"
+  cliente:
+    profiles: ["cliente"]
+    build:
+      context: ../cliente
+      # OJO: VITE_API_URL se incrusta AL COMPILAR, no se lee al arrancar.
+      # Para apuntar el cliente a otra API hay que RECONSTRUIR la imagen.
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
+    ports:
+      - "5173:80"
+
+volumes:
+  pgdata:

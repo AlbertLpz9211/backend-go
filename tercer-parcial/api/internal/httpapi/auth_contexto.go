@@ -49,6 +49,9 @@ func middlewareAutenticacion(validador ValidadorToken) func(http.Handler) http.H
 				responderNoAutenticado(w)
 				return
 			}
+			// Se apunta tambien en la "libreta" de observabilidad para que la linea de log
+			// de la peticion (que se arma DESPUES, en un eslabon de afuera) sepa quien fue.
+			anotarUsuario(r.Context(), usuarioID)
 			ctx := context.WithValue(r.Context(), claveUsuarioID{}, usuarioID)
 			siguiente.ServeHTTP(w, r.WithContext(ctx))
 		})

@@ -3,7 +3,9 @@ services:
     name: tareas-api
     runtime: docker
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /salud
+    # /salud/vivo (no /salud): Render REINICIA la instancia si el chequeo falla; con
+    # /salud una base lenta provocaria reinicios en cadena. Ver DESPLIEGUE.md.
+    healthCheckPath: /salud/vivo
     envVars:
       - key: PORT
         value: "8080"
@@ -25,6 +27,22 @@ services:
         sync: false
       - key: RESUMEN_TTL
         value: 60s
+      # --- Paso 4: operar la API ---
+      - key: ENTORNO
+        value: produccion
+      - key: LOG_NIVEL
+        value: info
+      # Token de /metrics: Render lo genera; sin el, /metrics responde 404 en la nube.
+      - key: METRICS_TOKEN
+        generateValue: true
+      - key: LOGIN_INTENTOS_MAX
+        value: "5"
+      - key: LOGIN_VENTANA
+        value: 15m
+      - key: SALUD_TIMEOUT
+        value: 2s
+      - key: BCRYPT_COSTO
+        value: "12"
 
 # Alternativa a Upstash: un Key Value de Render (Redis compatible) en el mismo
 # blueprint. Descomenta el bloque y reemplaza el valor de REDIS_URL de arriba por

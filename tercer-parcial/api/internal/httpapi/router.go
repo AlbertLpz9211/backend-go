@@ -3,11 +3,15 @@ package httpapi
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
+	"time"
+
+	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/limitador"
+	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/observabilidad"
 
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/service"
 	"github.com/go-chi/chi/v5"
-	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
 )
 
@@ -19,13 +23,56 @@ type Dependencias struct {
 	// Sondas son comprobaciones de salud por componente ("bd", "cache") que /salud
 	// ejecuta en cada llamada. Puede ser nil: /salud responde solo {"estado":"ok"}.
 	Sondas map[string]func(context.Context) error
+
+	// --- Paso 4: operar la API. Todo es opcional: lo que falte toma un valor seguro. ---
+
+	Log          *slog.Logger             // nil = no se registra nada (pruebas)
+	Metricas     *observabilidad.Metricas // nil = se crean metricas nuevas
+	Entorno      string                   // "desarrollo" abre /metrics sin token; cualquier otro lo cierra
+	MetricsToken string                   // vacio = ver protegerMetricas
+	SaludPlazo   time.Duration            // plazo de cada sonda de /salud; 0 = 2 s
+	// Limitador cuenta los intentos fallidos del login; nil = uno en memoria.
+	Limitador        service.LimitadorIntentos
+	LoginIntentosMax int           // 0 = 5 (el sexto intento fallido es el bloqueado)
+	LoginVentana     time.Duration // 0 = 15 min
 }
 
 // NuevoEnrutador construye el enrutador HTTP principal de la API.
 func NuevoEnrutador(d Dependencias) chi.Router {
+	// Valores por omision seguros para lo que no se haya configurado.
+	log := d.Log
+	if log == nil {
+		log = slog.New(slog.DiscardHandler)
+	}
+	metricas := d.Metricas
+	if metricas == nil {
+		metricas = observabilidad.NuevasMetricas()
+	}
+	limite := d.Limitador
+	if limite == nil {
+		limite = limitador.NuevoMemoria(time.Now)
+	}
+	maxIntentos := d.LoginIntentosMax
+	if maxIntentos <= 0 {
+		maxIntentos = 5
+	}
+	ventanaLogin := d.LoginVentana
+	if ventanaLogin <= 0 {
+		ventanaLogin = 15 * time.Minute
+	}
+
 	r := chi.NewRouter()
 
+	// ORDEN de los eslabones (de afuera hacia adentro). Importa:
+	//  1. RequestID: genera/respeta el id y lo mete al contexto. Va primero para que
+	//     TODO lo de adentro (incluido el log de la peticion) lo conozca.
+	//  2. Observabilidad: mide y registra. Va ANTES de CORS y del Recoverer para
+	//     que cuenten tambien las respuestas que ellos producen (el 204 del preflight,
+	//     el 500 de un panic).
+	//  3. CORS: contesta el preflight sin pedir token.
+	//  4. Recuperar: convierte un panic en 500.
 	r.Use(middlewareRequestID)
+	r.Use(middlewareObservabilidad(log, metricas))
 	// CORS va ANTES de la autenticacion: el navegador manda las peticiones
 	// "preflight" (OPTIONS) sin Authorization, y deben contestarse sin pedir token.
 	r.Use(cors.Handler(cors.Options{
@@ -35,7 +82,7 @@ func NuevoEnrutador(d Dependencias) chi.Router {
 		ExposedHeaders: []string{"Location", "X-Request-ID", "Retry-After"},
 		MaxAge:         300,
 	}))
-	r.Use(middleware.Recoverer)
+	r.Use(middlewareRecuperar(log))
 
 	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
 		responderError(w, http.StatusNotFound, "no_encontrado", "ruta no encontrada", nil)
@@ -44,12 +91,16 @@ func NuevoEnrutador(d Dependencias) chi.Router {
 		responderError(w, http.StatusMethodNotAllowed, "metodo_no_permitido", "método no permitido", nil)
 	})
 
-	r.Get("/salud", manejadorSalud(d.Sondas))
+	// "Vivo" y "listo" son preguntas distintas: ver salud.go.
+	r.Get("/salud/vivo", manejadorVivo())
+	r.Get("/salud", manejadorSalud(d.Sondas, d.SaludPlazo, log))
+	// /metrics en formato Prometheus, con acceso controlado (ver metricas_handler.go).
+	r.Get("/metrics", protegerMetricas(d.Entorno, d.MetricsToken, metricas.Manejador()).ServeHTTP)
 
 	autenticar := middlewareAutenticacion(d.Auth)
 
 	// --- Autenticacion: registro y login son publicos; /yo exige token ---
-	ah := nuevoAuthHandler(d.Auth)
+	ah := nuevoAuthHandler(d.Auth, limite, maxIntentos, ventanaLogin, log)
 	r.Route("/api/auth", func(r chi.Router) {
 		r.Post("/registro", ah.registro)
 		r.Post("/login", ah.login)

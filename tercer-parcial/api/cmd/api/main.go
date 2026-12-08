@@ -16,6 +16,8 @@ import (
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/cache"
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/config"
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/httpapi"
+	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/limitador"
+	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/observabilidad"
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/repository"
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/service"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -33,6 +35,20 @@ func ejecutar() error {
 	if err != nil {
 		return fmt.Errorf("configuracion invalida: %w", err)
 	}
+
+	// --- Registro (paso 4) ---
+	// El logger se arma ANTES que cualquier otra cosa para que todo lo que sigue (la
+	// conexion a Postgres, Redis...) salga ya en el formato y con la redaccion
+	// elegidos. SetDefault hace que tambien el paquete "log" de la biblioteca
+	// estandar y cualquier slog.Info(...) suelto usen este mismo logger.
+	logger := observabilidad.NuevoLogger(os.Stdout, cfg.LogFormato, cfg.LogNivel)
+	slog.SetDefault(logger)
+	metricas := observabilidad.NuevasMetricas()
+	slog.Info("configuracion de operacion",
+		"entorno", cfg.Entorno, "log_formato", cfg.LogFormato, "log_nivel", cfg.LogNivel.String(),
+		"metrics", descripcionMetrics(cfg),
+		"login_intentos_max", cfg.LoginIntentosMax, "login_ventana", cfg.LoginVentana.String(),
+		"salud_timeout", cfg.SaludTimeout.String(), "bcrypt_costo", cfg.BcryptCosto)
 
 	ctx, detener := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer detener()
@@ -57,6 +73,9 @@ func ejecutar() error {
 	sondas := map[string]func(context.Context) error{
 		"bd": pool.Ping,
 	}
+	// limite de tasa del login: en memoria por omision; con Redis, compartido entre replicas.
+	var limite service.LimitadorIntentos = limitador.NuevoMemoria(time.Now)
+	var sondaCache func(context.Context) error // se completa mas abajo, cuando exista tareasSvc
 	if cfg.RedisURL != "" {
 		clienteRedis, err := cache.AbrirRedis(cfg.RedisURL)
 		if err != nil {
@@ -66,7 +85,10 @@ func ejecutar() error {
 
 		resumenRedis := cache.NuevoResumenRedis(clienteRedis)
 		cacheResumen = resumenRedis
-		sondas["cache"] = resumenRedis.Sonda
+		sondaCache = resumenRedis.Sonda
+		// Redis compartido para el limite de tasa, con la memoria como respaldo: si
+		// Redis cae, el limite no desaparece (se degrada a por-replica y se avisa).
+		limite = limitador.ConRespaldo(limitador.NuevoRedis(clienteRedis), limitador.NuevoMemoria(time.Now), logger)
 
 		// Redis apagado al arrancar NO impide arrancar la API (degradacion
 		// elegante): se avisa y se sigue. El cliente reconecta solo cuando vuelva.
@@ -79,23 +101,53 @@ func ejecutar() error {
 		cancelarRedis()
 	} else {
 		slog.Info("REDIS_URL no definida: la API corre sin cache")
+		slog.Warn("limite de tasa del login EN MEMORIA: cada replica cuenta por su lado y un reinicio borra los contadores (con REDIS_URL se comparte)")
 	}
 
 	// --- Autenticacion ---
-	// bcrypt con coste 0 = el coste por defecto de la libreria (el de produccion).
-	hasher := auth.NuevoBcrypt(0)
+	// El coste de bcrypt sale de BCRYPT_COSTO (por omision 12). Por debajo de 12 la API
+	// arranca, pero lo dice: es un valor flojo para produccion.
+	if cfg.BcryptCosto < 12 {
+		slog.Warn("BCRYPT_COSTO por debajo de lo recomendado (12): las contrasenas serian mas baratas de atacar",
+			"bcrypt_costo", cfg.BcryptCosto, "recomendado", 12)
+	}
+	hasher := auth.NuevoBcrypt(cfg.BcryptCosto)
 	emisor := auth.NuevoJWT([]byte(cfg.JWTSecreto), cfg.JWTDuracion, time.Now)
 	authSvc, err := service.NuevoAuthService(repository.NuevoUsuarioRepoPG(pool), hasher, emisor)
 	if err != nil {
 		return fmt.Errorf("no se pudo crear el servicio de autenticacion: %w", err)
 	}
 
-	tareasSvc := service.NuevoTareaService(repository.NuevoTareaRepoPG(pool), cacheResumen, cfg.ResumenTTL, slog.Default())
+	tareasSvc := service.NuevoTareaService(repository.NuevoTareaRepoPG(pool), cacheResumen, cfg.ResumenTTL, logger)
+
+	// La sonda de la cache dice "error" en DOS casos: Redis no contesta, o Redis
+	// contesta pero hay resumenes posiblemente obsoletos (ver TareaService.ResumenesSospechosos).
+	// Asi la herencia del paso 3 SE VE en /salud y, por el cambio de estado, en el log.
+	if sondaCache != nil {
+		sondas["cache"] = func(ctx context.Context) error {
+			if err := sondaCache(ctx); err != nil {
+				return err
+			}
+			if n := tareasSvc.ResumenesSospechosos(); n > 0 {
+				return fmt.Errorf("%d resumen(es) en cache posiblemente obsoleto(s) tras un fallo de invalidacion", n)
+			}
+			return nil
+		}
+	}
+
 	enrutador := httpapi.NuevoEnrutador(httpapi.Dependencias{
-		Tareas:       tareasSvc,
-		Auth:         authSvc,
-		CORSOrigenes: cfg.CORSOrigenes,
-		Sondas:       sondas,
+		Tareas:           tareasSvc,
+		Auth:             authSvc,
+		CORSOrigenes:     cfg.CORSOrigenes,
+		Sondas:           sondas,
+		Log:              logger,
+		Metricas:         metricas,
+		Entorno:          cfg.Entorno,
+		MetricsToken:     cfg.MetricsToken,
+		SaludPlazo:       cfg.SaludTimeout,
+		Limitador:        limite,
+		LoginIntentosMax: cfg.LoginIntentosMax,
+		LoginVentana:     cfg.LoginVentana,
 	})
 
 	srv := &http.Server{
@@ -128,5 +180,18 @@ func ejecutar() error {
 		}
 		slog.Info("servidor detenido correctamente")
 		return nil
+	}
+}
+
+// descripcionMetrics resume, para el log de arranque, quien puede leer /metrics.
+// Nunca imprime el token.
+func descripcionMetrics(cfg config.Config) string {
+	switch {
+	case cfg.MetricsToken != "":
+		return "protegido con METRICS_TOKEN"
+	case cfg.Entorno == "desarrollo":
+		return "abierto (desarrollo, sin METRICS_TOKEN)"
+	default:
+		return "no expuesto (404): defina METRICS_TOKEN para activarlo"
 	}
 }

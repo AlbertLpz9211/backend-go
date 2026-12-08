@@ -58,3 +58,15 @@ type EmisorTokens interface {
 	// Validar devuelve el id de usuario o un error que envuelve domain.ErrTokenInvalido.
 	Validar(token string) (usuarioID int64, err error)
 }
+
+// LimitadorIntentos es el puerto del limite de tasa del login: cuenta intentos
+// FALLIDOS por clave (correo + IP) dentro de una ventana fija.
+type LimitadorIntentos interface {
+	// Fallos devuelve cuantos fallos hay vigentes y cuanto falta para que la
+	// ventana se cierre (y el contador vuelva a cero).
+	Fallos(ctx context.Context, clave string) (int, time.Duration, error)
+	// RegistrarFallo suma un fallo. El primero de una ventana la abre.
+	RegistrarFallo(ctx context.Context, clave string, ventana time.Duration) error
+	// Limpiar borra el contador (se llama tras un login exitoso).
+	Limpiar(ctx context.Context, clave string) error
+}

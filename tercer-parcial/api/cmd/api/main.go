@@ -12,6 +12,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/auth"
+	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/cache"
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/config"
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/httpapi"
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/repository"
@@ -47,9 +49,54 @@ func ejecutar() error {
 		return fmt.Errorf("no se pudo conectar a PostgreSQL: %w", err)
 	}
 
-	repo := repository.NuevoTareaRepoPG(pool)
-	svc := service.NuevoTareaService(repo)
-	enrutador := httpapi.NuevoEnrutador(svc, cfg.CORSOrigenes)
+	// --- Cache (opcional) ---
+	// cacheResumen se queda en nil si no hay REDIS_URL: el servicio entiende nil
+	// como "sin cache". Es importante declararla con el tipo de la INTERFAZ: si
+	// guardaramos aqui un *cache.ResumenRedis nil, la interfaz ya no seria nil.
+	var cacheResumen service.CacheResumen
+	sondas := map[string]func(context.Context) error{
+		"bd": pool.Ping,
+	}
+	if cfg.RedisURL != "" {
+		clienteRedis, err := cache.AbrirRedis(cfg.RedisURL)
+		if err != nil {
+			return fmt.Errorf("configuracion invalida: %w", err)
+		}
+		defer clienteRedis.Close()
+
+		resumenRedis := cache.NuevoResumenRedis(clienteRedis)
+		cacheResumen = resumenRedis
+		sondas["cache"] = resumenRedis.Sonda
+
+		// Redis apagado al arrancar NO impide arrancar la API (degradacion
+		// elegante): se avisa y se sigue. El cliente reconecta solo cuando vuelva.
+		ctxRedis, cancelarRedis := context.WithTimeout(ctx, 2*time.Second)
+		if err := resumenRedis.Sonda(ctxRedis); err != nil {
+			slog.Warn("Redis no responde al arrancar; la API funciona sin cache hasta que vuelva", "error", err)
+		} else {
+			slog.Info("cache Redis conectada", "ttl_resumen", cfg.ResumenTTL.String())
+		}
+		cancelarRedis()
+	} else {
+		slog.Info("REDIS_URL no definida: la API corre sin cache")
+	}
+
+	// --- Autenticacion ---
+	// bcrypt con coste 0 = el coste por defecto de la libreria (el de produccion).
+	hasher := auth.NuevoBcrypt(0)
+	emisor := auth.NuevoJWT([]byte(cfg.JWTSecreto), cfg.JWTDuracion, time.Now)
+	authSvc, err := service.NuevoAuthService(repository.NuevoUsuarioRepoPG(pool), hasher, emisor)
+	if err != nil {
+		return fmt.Errorf("no se pudo crear el servicio de autenticacion: %w", err)
+	}
+
+	tareasSvc := service.NuevoTareaService(repository.NuevoTareaRepoPG(pool), cacheResumen, cfg.ResumenTTL, slog.Default())
+	enrutador := httpapi.NuevoEnrutador(httpapi.Dependencias{
+		Tareas:       tareasSvc,
+		Auth:         authSvc,
+		CORSOrigenes: cfg.CORSOrigenes,
+		Sondas:       sondas,
+	})
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Puerto,
@@ -83,4 +130,3 @@ func ejecutar() error {
 		return nil
 	}
 }
-

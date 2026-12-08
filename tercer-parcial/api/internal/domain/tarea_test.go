@@ -233,4 +233,3 @@ func TestTareaValidarMultiplesCampos(t *testing.T) {
 		t.Fatalf("campo vence esperado %q, obtenido %q", "formato de fecha no válido (AAAA-MM-DD)", campos["vence"])
 	}
 }
-

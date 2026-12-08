@@ -1,0 +1,21 @@
+# Ajuste para ESCALAR la API a varias réplicas (demostración del JWT sin estado).
+#
+# Con el puerto fijo "8080:8080" de compose.yaml dos réplicas chocarían por el
+# mismo puerto del anfitrión. Este archivo lo cambia por un RANGO (8081-8089):
+# Docker asigna a cada réplica un puerto libre del rango.
+#
+# Uso:
+#   docker compose -f compose.yaml -f compose.escalado.yaml up -d --scale api=2
+#   docker compose port --index 1 api 8080     # puerto de la réplica 1
+#   docker compose port --index 2 api 8080     # puerto de la réplica 2
+# Volver a una sola réplica en el 8080:
+#   docker compose up -d --scale api=1 --force-recreate     (sin el -f escalado)
+#
+# Un token emitido por una réplica lo acepta cualquier otra porque comparten
+# JWT_SECRETO, y la caché de Redis (y su invalidación) también es común.
+services:
+  api:
+    # !override REEMPLAZA la lista de puertos de compose.yaml (por omisión, las
+    # listas de varios archivos se SUMAN).
+    ports: !override
+      - "8081-8089:8080"

@@ -11,22 +11,39 @@ import (
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/domain"
 )
 
+// usuarioPrueba es el dueño por omisión en las pruebas que no hablan de aislamiento.
+const usuarioPrueba int64 = 1
+
+// repoFalso es un doble en memoria del PUERTO TareaRepo (no del servicio que se
+// prueba). Guarda el dueño de cada tarea y recuerda con qué usuario lo llamaron,
+// para poder comprobar que el servicio siempre pasa el id del usuario.
 type repoFalso struct {
-	siguienteID  int64
-	tareas       map[int64]domain.Tarea
-	ultimoFiltro domain.FiltroTareas
-	reloj        time.Time
+	siguienteID     int64
+	tareas          map[int64]domain.Tarea
+	duenos          map[int64]int64
+	ultimoFiltro    domain.FiltroTareas
+	reloj           time.Time
+	hoy             string
+	usuariosVistos  []int64
+	llamadasResumen int
+	errEscritura    error
 }
 
 func nuevoRepoFalso() *repoFalso {
 	return &repoFalso{
 		siguienteID: 1,
 		tareas:      make(map[int64]domain.Tarea),
+		duenos:      make(map[int64]int64),
 		reloj:       time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC),
+		hoy:         "2026-12-08",
 	}
 }
 
-func (r *repoFalso) Crear(_ context.Context, t domain.Tarea) (domain.Tarea, error) {
+func (r *repoFalso) Crear(_ context.Context, usuarioID int64, t domain.Tarea) (domain.Tarea, error) {
+	r.usuariosVistos = append(r.usuariosVistos, usuarioID)
+	if r.errEscritura != nil {
+		return domain.Tarea{}, r.errEscritura
+	}
 	t.ID = r.siguienteID
 	r.siguienteID++
 	if t.Creada.IsZero() {
@@ -37,23 +54,29 @@ func (r *repoFalso) Crear(_ context.Context, t domain.Tarea) (domain.Tarea, erro
 		t.Actualizada = t.Creada
 	}
 	r.tareas[t.ID] = clonarTarea(t)
+	r.duenos[t.ID] = usuarioID
 	return clonarTarea(t), nil
 }
 
-func (r *repoFalso) Obtener(_ context.Context, id int64) (domain.Tarea, error) {
+func (r *repoFalso) Obtener(_ context.Context, usuarioID, id int64) (domain.Tarea, error) {
+	r.usuariosVistos = append(r.usuariosVistos, usuarioID)
 	t, ok := r.tareas[id]
-	if !ok {
+	if !ok || r.duenos[id] != usuarioID {
 		return domain.Tarea{}, domain.ErrNoEncontrado
 	}
 	return clonarTarea(t), nil
 }
 
-func (r *repoFalso) Listar(_ context.Context, f domain.FiltroTareas) (domain.Pagina[domain.Tarea], error) {
+func (r *repoFalso) Listar(_ context.Context, usuarioID int64, f domain.FiltroTareas) (domain.Pagina[domain.Tarea], error) {
+	r.usuariosVistos = append(r.usuariosVistos, usuarioID)
 	r.ultimoFiltro = f
 	qNorm := normalizarTexto(f.Texto)
 
 	filtradas := make([]domain.Tarea, 0, len(r.tareas))
 	for _, t := range r.tareas {
+		if r.duenos[t.ID] != usuarioID {
+			continue
+		}
 		if f.Estado != nil {
 			if *f.Estado == domain.EstadoPendiente && t.Completada {
 				continue
@@ -132,9 +155,13 @@ func (r *repoFalso) Listar(_ context.Context, f domain.FiltroTareas) (domain.Pag
 	}, nil
 }
 
-func (r *repoFalso) Actualizar(_ context.Context, t domain.Tarea) (domain.Tarea, error) {
+func (r *repoFalso) Actualizar(_ context.Context, usuarioID int64, t domain.Tarea) (domain.Tarea, error) {
+	r.usuariosVistos = append(r.usuariosVistos, usuarioID)
+	if r.errEscritura != nil {
+		return domain.Tarea{}, r.errEscritura
+	}
 	actual, ok := r.tareas[t.ID]
-	if !ok {
+	if !ok || r.duenos[t.ID] != usuarioID {
 		return domain.Tarea{}, domain.ErrNoEncontrado
 	}
 	t.Creada = actual.Creada
@@ -144,12 +171,39 @@ func (r *repoFalso) Actualizar(_ context.Context, t domain.Tarea) (domain.Tarea,
 	return clonarTarea(t), nil
 }
 
-func (r *repoFalso) Eliminar(_ context.Context, id int64) error {
-	if _, ok := r.tareas[id]; !ok {
+func (r *repoFalso) Eliminar(_ context.Context, usuarioID, id int64) error {
+	r.usuariosVistos = append(r.usuariosVistos, usuarioID)
+	if r.errEscritura != nil {
+		return r.errEscritura
+	}
+	if _, ok := r.tareas[id]; !ok || r.duenos[id] != usuarioID {
 		return domain.ErrNoEncontrado
 	}
 	delete(r.tareas, id)
+	delete(r.duenos, id)
 	return nil
+}
+
+// Resumen calcula los contadores a partir de los datos en memoria del usuario.
+func (r *repoFalso) Resumen(_ context.Context, usuarioID int64) (domain.ResumenTareas, error) {
+	r.usuariosVistos = append(r.usuariosVistos, usuarioID)
+	r.llamadasResumen++
+	var res domain.ResumenTareas
+	for id, t := range r.tareas {
+		if r.duenos[id] != usuarioID {
+			continue
+		}
+		res.Total++
+		if t.Completada {
+			res.Completadas++
+		} else {
+			res.Pendientes++
+			if t.Vence != nil && *t.Vence < r.hoy {
+				res.Vencidas++
+			}
+		}
+	}
+	return res, nil
 }
 
 func clonarTarea(t domain.Tarea) domain.Tarea {
@@ -184,14 +238,19 @@ func normalizarTexto(s string) string {
 	return reemplazoAcentos.Replace(strings.ToLower(strings.TrimSpace(s)))
 }
 
+// nuevoServicioSinCache arma el servicio sin cache (nil = "sin Redis") y sin log.
+func nuevoServicioSinCache(repo TareaRepo) *TareaService {
+	return NuevoTareaService(repo, nil, 0, nil)
+}
+
 func punteroStr(s string) *string { return &s }
 func punteroBool(b bool) *bool    { return &b }
 
 func TestCrearPonePrioridadMediaPorDefecto(t *testing.T) {
 	repo := nuevoRepoFalso()
-	svc := NuevoTareaService(repo)
+	svc := nuevoServicioSinCache(repo)
 
-	creada, err := svc.Crear(context.Background(), EntradaCrearTarea{
+	creada, err := svc.Crear(context.Background(), usuarioPrueba, EntradaCrearTarea{
 		Titulo:      "  Preparar clase  ",
 		Descripcion: "Notas de Go",
 		Prioridad:   "",
@@ -219,9 +278,9 @@ func TestCrearPonePrioridadMediaPorDefecto(t *testing.T) {
 
 func TestCrearRechazaDatosInvalidos(t *testing.T) {
 	repo := nuevoRepoFalso()
-	svc := NuevoTareaService(repo)
+	svc := nuevoServicioSinCache(repo)
 
-	_, err := svc.Crear(context.Background(), EntradaCrearTarea{
+	_, err := svc.Crear(context.Background(), usuarioPrueba, EntradaCrearTarea{
 		Titulo:    "ab",
 		Prioridad: "alta",
 		Vence:     punteroStr("2026/12/01"),
@@ -245,16 +304,16 @@ func TestCrearRechazaDatosInvalidos(t *testing.T) {
 
 func TestListarAplicaFiltrosOrdenYPaginacion(t *testing.T) {
 	repo := nuevoRepoFalso()
-	svc := NuevoTareaService(repo)
+	svc := nuevoServicioSinCache(repo)
 	ctx := context.Background()
 
-	_, _ = repo.Crear(ctx, domain.Tarea{Titulo: "Beta", Descripcion: "Reunión semanal", Prioridad: domain.PrioridadBaja, Completada: false, Vence: punteroStr("2026-12-10")})
-	_, _ = repo.Crear(ctx, domain.Tarea{Titulo: "Alfa", Descripcion: "Sin reunion", Prioridad: domain.PrioridadAlta, Completada: false, Vence: punteroStr("2026-12-05")})
-	_, _ = repo.Crear(ctx, domain.Tarea{Titulo: "Gamma", Descripcion: "Reunion de cierre", Prioridad: domain.PrioridadMedia, Completada: true, Vence: nil})
-	_, _ = repo.Crear(ctx, domain.Tarea{Titulo: "Delta", Descripcion: "Reunión tecnica", Prioridad: domain.PrioridadAlta, Completada: false, Vence: punteroStr("2026-12-02")})
+	_, _ = repo.Crear(ctx, usuarioPrueba, domain.Tarea{Titulo: "Beta", Descripcion: "Reunión semanal", Prioridad: domain.PrioridadBaja, Completada: false, Vence: punteroStr("2026-12-10")})
+	_, _ = repo.Crear(ctx, usuarioPrueba, domain.Tarea{Titulo: "Alfa", Descripcion: "Sin reunion", Prioridad: domain.PrioridadAlta, Completada: false, Vence: punteroStr("2026-12-05")})
+	_, _ = repo.Crear(ctx, usuarioPrueba, domain.Tarea{Titulo: "Gamma", Descripcion: "Reunion de cierre", Prioridad: domain.PrioridadMedia, Completada: true, Vence: nil})
+	_, _ = repo.Crear(ctx, usuarioPrueba, domain.Tarea{Titulo: "Delta", Descripcion: "Reunión tecnica", Prioridad: domain.PrioridadAlta, Completada: false, Vence: punteroStr("2026-12-02")})
 
 	// Valores por defecto: pagina=1, limite=10, orden=-creada
-	pagDefecto, err := svc.Listar(ctx, domain.FiltroTareas{})
+	pagDefecto, err := svc.Listar(ctx, usuarioPrueba, domain.FiltroTareas{})
 	if err != nil {
 		t.Fatalf("error inesperado en listado por defecto: %v", err)
 	}
@@ -270,7 +329,7 @@ func TestListarAplicaFiltrosOrdenYPaginacion(t *testing.T) {
 
 	// Filtro por estado=pendiente, texto sin acentos/mayusculas, orden=titulo y paginacion
 	estadoPend := domain.EstadoPendiente
-	pagFiltrada, err := svc.Listar(ctx, domain.FiltroTareas{
+	pagFiltrada, err := svc.Listar(ctx, usuarioPrueba, domain.FiltroTareas{
 		Estado: &estadoPend,
 		Texto:  "REUNION",
 		Orden:  domain.OrdenTituloAsc,
@@ -289,9 +348,9 @@ func TestListarAplicaFiltrosOrdenYPaginacion(t *testing.T) {
 }
 
 func TestObtenerNoEncontrado(t *testing.T) {
-	svc := NuevoTareaService(nuevoRepoFalso())
+	svc := nuevoServicioSinCache(nuevoRepoFalso())
 
-	_, err := svc.Obtener(context.Background(), 999)
+	_, err := svc.Obtener(context.Background(), usuarioPrueba, 999)
 	if !errors.Is(err, domain.ErrNoEncontrado) {
 		t.Fatalf("se esperaba ErrNoEncontrado, se obtuvo %v", err)
 	}
@@ -299,10 +358,10 @@ func TestObtenerNoEncontrado(t *testing.T) {
 
 func TestActualizarCompleto(t *testing.T) {
 	repo := nuevoRepoFalso()
-	svc := NuevoTareaService(repo)
+	svc := nuevoServicioSinCache(repo)
 	ctx := context.Background()
 
-	seed, _ := repo.Crear(ctx, domain.Tarea{
+	seed, _ := repo.Crear(ctx, usuarioPrueba, domain.Tarea{
 		Titulo:      "Original",
 		Descripcion: "Desc original",
 		Prioridad:   domain.PrioridadBaja,
@@ -310,7 +369,7 @@ func TestActualizarCompleto(t *testing.T) {
 		Vence:       punteroStr("2026-12-20"),
 	})
 
-	actualizada, err := svc.Actualizar(ctx, seed.ID, EntradaActualizarTarea{
+	actualizada, err := svc.Actualizar(ctx, usuarioPrueba, seed.ID, EntradaActualizarTarea{
 		Titulo:      "Actualizada",
 		Descripcion: "Nueva desc",
 		Prioridad:   "alta",
@@ -325,7 +384,7 @@ func TestActualizarCompleto(t *testing.T) {
 		t.Fatalf("tarea actualizada inesperada: %+v", actualizada)
 	}
 
-	_, err = svc.Actualizar(ctx, 999, EntradaActualizarTarea{
+	_, err = svc.Actualizar(ctx, usuarioPrueba, 999, EntradaActualizarTarea{
 		Titulo:    "No existe",
 		Prioridad: "media",
 	})
@@ -336,10 +395,10 @@ func TestActualizarCompleto(t *testing.T) {
 
 func TestActualizarParcialNoBorraCamposAusentesYDistinguirNull(t *testing.T) {
 	repo := nuevoRepoFalso()
-	svc := NuevoTareaService(repo)
+	svc := nuevoServicioSinCache(repo)
 	ctx := context.Background()
 
-	seed, _ := repo.Crear(ctx, domain.Tarea{
+	seed, _ := repo.Crear(ctx, usuarioPrueba, domain.Tarea{
 		Titulo:      "Titulo inicial",
 		Descripcion: "Descripcion inicial",
 		Prioridad:   domain.PrioridadAlta,
@@ -348,7 +407,7 @@ func TestActualizarParcialNoBorraCamposAusentesYDistinguirNull(t *testing.T) {
 	})
 
 	// 1. PATCH solo completada: vence ausente debe preservarse
-	trasCompletar, err := svc.ActualizarParcial(ctx, seed.ID, EntradaParcialTarea{
+	trasCompletar, err := svc.ActualizarParcial(ctx, usuarioPrueba, seed.ID, EntradaParcialTarea{
 		Completada: punteroBool(true),
 	})
 	if err != nil {
@@ -366,7 +425,7 @@ func TestActualizarParcialNoBorraCamposAusentesYDistinguirNull(t *testing.T) {
 	}
 
 	// 2. PATCH con vence explicitamente en null: debe limpiar vence
-	trasNull, err := svc.ActualizarParcial(ctx, seed.ID, EntradaParcialTarea{
+	trasNull, err := svc.ActualizarParcial(ctx, usuarioPrueba, seed.ID, EntradaParcialTarea{
 		Vence: domain.CampoOpcional[string]{Presente: true, Valor: nil},
 	})
 	if err != nil {
@@ -380,7 +439,7 @@ func TestActualizarParcialNoBorraCamposAusentesYDistinguirNull(t *testing.T) {
 	}
 
 	// 3. PATCH sobre tarea inexistente devuelve ErrNoEncontrado
-	_, err = svc.ActualizarParcial(ctx, 999, EntradaParcialTarea{
+	_, err = svc.ActualizarParcial(ctx, usuarioPrueba, 999, EntradaParcialTarea{
 		Completada: punteroBool(true),
 	})
 	if !errors.Is(err, domain.ErrNoEncontrado) {
@@ -390,22 +449,21 @@ func TestActualizarParcialNoBorraCamposAusentesYDistinguirNull(t *testing.T) {
 
 func TestEliminar(t *testing.T) {
 	repo := nuevoRepoFalso()
-	svc := NuevoTareaService(repo)
+	svc := nuevoServicioSinCache(repo)
 	ctx := context.Background()
 
-	seed, _ := repo.Crear(ctx, domain.Tarea{
+	seed, _ := repo.Crear(ctx, usuarioPrueba, domain.Tarea{
 		Titulo:    "Eliminarme",
 		Prioridad: domain.PrioridadMedia,
 	})
 
-	if err := svc.Eliminar(ctx, seed.ID); err != nil {
+	if err := svc.Eliminar(ctx, usuarioPrueba, seed.ID); err != nil {
 		t.Fatalf("no se esperaba error al eliminar: %v", err)
 	}
-	if _, err := svc.Obtener(ctx, seed.ID); !errors.Is(err, domain.ErrNoEncontrado) {
+	if _, err := svc.Obtener(ctx, usuarioPrueba, seed.ID); !errors.Is(err, domain.ErrNoEncontrado) {
 		t.Fatalf("se esperaba ErrNoEncontrado tras eliminar, se obtuvo %v", err)
 	}
-	if err := svc.Eliminar(ctx, seed.ID); !errors.Is(err, domain.ErrNoEncontrado) {
+	if err := svc.Eliminar(ctx, usuarioPrueba, seed.ID); !errors.Is(err, domain.ErrNoEncontrado) {
 		t.Fatalf("se esperaba ErrNoEncontrado al eliminar inexistente, se obtuvo %v", err)
 	}
 }
-

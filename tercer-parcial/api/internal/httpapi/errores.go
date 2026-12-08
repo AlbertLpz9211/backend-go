@@ -61,6 +61,12 @@ func responderErrorServicio(w http.ResponseWriter, err error) {
 		return
 	}
 
+	// Un unico mensaje para correo inexistente y contrasena incorrecta.
+	if errors.Is(err, domain.ErrCredencialesInvalidas) {
+		responderError(w, http.StatusUnauthorized, "credenciales_invalidas", domain.ErrCredencialesInvalidas.Error(), nil)
+		return
+	}
+
 	if errors.Is(err, domain.ErrNoEncontrado) {
 		responderError(w, http.StatusNotFound, "no_encontrado", "tarea no encontrada", nil)
 		return
@@ -86,4 +92,3 @@ func decodificarJSON(w http.ResponseWriter, r *http.Request, destino any) error 
 	}
 	return nil
 }
-

@@ -39,30 +39,37 @@ func NuevoTareaRepoPG(pool *pgxpool.Pool) *TareaRepoPG {
 	return &TareaRepoPG{pool: pool}
 }
 
-// Crear inserta una tarea en la tabla tareas y devuelve el registro completo.
-func (r *TareaRepoPG) Crear(ctx context.Context, t domain.Tarea) (domain.Tarea, error) {
+// REGLA DE ORO DE ESTE ARCHIVO (aislamiento por usuario, defensa contra IDOR/BOLA):
+// TODA consulta lleva "usuario_id = <el del token>" en su WHERE. Asi, pedir la
+// tarea 7 de otro usuario no devuelve "prohibido": devuelve "no existe" (0 filas),
+// y no se le confirma a nadie que ese id esta ocupado. Si algun dia se agrega una
+// consulta nueva sin ese filtro, se abre un agujero: las pruebas de
+// aislamiento_repo_test.go existen para que eso no pase desapercibido.
+
+// Crear inserta una tarea del usuario y devuelve el registro completo.
+func (r *TareaRepoPG) Crear(ctx context.Context, usuarioID int64, t domain.Tarea) (domain.Tarea, error) {
 	vencePG, err := aFechaPG(t.Vence)
 	if err != nil {
 		return domain.Tarea{}, err
 	}
 
 	const consulta = `
-		INSERT INTO tareas (titulo, descripcion, prioridad, completada, vence)
-		VALUES ($1, $2, $3, $4, $5)
+		INSERT INTO tareas (titulo, descripcion, prioridad, completada, vence, usuario_id)
+		VALUES ($1, $2, $3, $4, $5, $6)
 		RETURNING id, titulo, descripcion, prioridad, completada, vence, creada, actualizada`
 
-	fila := r.pool.QueryRow(ctx, consulta, t.Titulo, t.Descripcion, string(t.Prioridad), t.Completada, vencePG)
+	fila := r.pool.QueryRow(ctx, consulta, t.Titulo, t.Descripcion, string(t.Prioridad), t.Completada, vencePG, usuarioID)
 	return escanearTarea(fila)
 }
 
 // Obtener busca una tarea por su identificador.
-func (r *TareaRepoPG) Obtener(ctx context.Context, id int64) (domain.Tarea, error) {
+func (r *TareaRepoPG) Obtener(ctx context.Context, usuarioID, id int64) (domain.Tarea, error) {
 	const consulta = `
 		SELECT id, titulo, descripcion, prioridad, completada, vence, creada, actualizada
 		FROM tareas
-		WHERE id = $1`
+		WHERE id = $1 AND usuario_id = $2`
 
-	tarea, err := escanearTarea(r.pool.QueryRow(ctx, consulta, id))
+	tarea, err := escanearTarea(r.pool.QueryRow(ctx, consulta, id, usuarioID))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.Tarea{}, domain.ErrNoEncontrado
 	}
@@ -70,7 +77,7 @@ func (r *TareaRepoPG) Obtener(ctx context.Context, id int64) (domain.Tarea, erro
 }
 
 // Listar consulta tareas aplicando filtros de estado, texto sin acentos, orden y paginacion.
-func (r *TareaRepoPG) Listar(ctx context.Context, f domain.FiltroTareas) (domain.Pagina[domain.Tarea], error) {
+func (r *TareaRepoPG) Listar(ctx context.Context, usuarioID int64, f domain.FiltroTareas) (domain.Pagina[domain.Tarea], error) {
 	pagina := f.Pagina
 	if pagina <= 0 {
 		pagina = 1
@@ -81,8 +88,11 @@ func (r *TareaRepoPG) Listar(ctx context.Context, f domain.FiltroTareas) (domain
 	}
 	offset := (pagina - 1) * limite
 
-	condiciones := make([]string, 0, 2)
-	args := make([]any, 0, 2)
+	// La primera condicion SIEMPRE es el dueño. Como "whereSQL" se reutiliza tal
+	// cual en el COUNT de abajo, el total de la paginacion tambien cuenta solo las
+	// tareas del usuario (si no, el cliente veria "pagina 1 de 3" con una sola tarea).
+	condiciones := []string{"usuario_id = $1"}
+	args := []any{usuarioID}
 
 	if f.Estado != nil {
 		switch *f.Estado {
@@ -150,7 +160,7 @@ func (r *TareaRepoPG) Listar(ctx context.Context, f domain.FiltroTareas) (domain
 }
 
 // Actualizar modifica todos los campos editables de una tarea existente.
-func (r *TareaRepoPG) Actualizar(ctx context.Context, t domain.Tarea) (domain.Tarea, error) {
+func (r *TareaRepoPG) Actualizar(ctx context.Context, usuarioID int64, t domain.Tarea) (domain.Tarea, error) {
 	vencePG, err := aFechaPG(t.Vence)
 	if err != nil {
 		return domain.Tarea{}, err
@@ -164,10 +174,10 @@ func (r *TareaRepoPG) Actualizar(ctx context.Context, t domain.Tarea) (domain.Ta
 			completada = $5,
 			vence = $6,
 			actualizada = now()
-		WHERE id = $1
+		WHERE id = $1 AND usuario_id = $7
 		RETURNING id, titulo, descripcion, prioridad, completada, vence, creada, actualizada`
 
-	tarea, err := escanearTarea(r.pool.QueryRow(ctx, consulta, t.ID, t.Titulo, t.Descripcion, string(t.Prioridad), t.Completada, vencePG))
+	tarea, err := escanearTarea(r.pool.QueryRow(ctx, consulta, t.ID, t.Titulo, t.Descripcion, string(t.Prioridad), t.Completada, vencePG, usuarioID))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.Tarea{}, domain.ErrNoEncontrado
 	}
@@ -175,10 +185,10 @@ func (r *TareaRepoPG) Actualizar(ctx context.Context, t domain.Tarea) (domain.Ta
 }
 
 // Eliminar borra una tarea por su identificador.
-func (r *TareaRepoPG) Eliminar(ctx context.Context, id int64) error {
-	const consulta = `DELETE FROM tareas WHERE id = $1`
+func (r *TareaRepoPG) Eliminar(ctx context.Context, usuarioID, id int64) error {
+	const consulta = `DELETE FROM tareas WHERE id = $1 AND usuario_id = $2`
 
-	res, err := r.pool.Exec(ctx, consulta, id)
+	res, err := r.pool.Exec(ctx, consulta, id, usuarioID)
 	if err != nil {
 		return err
 	}
@@ -186,6 +196,29 @@ func (r *TareaRepoPG) Eliminar(ctx context.Context, id int64) error {
 		return domain.ErrNoEncontrado
 	}
 	return nil
+}
+
+// Resumen cuenta las tareas del usuario en UNA sola consulta (un solo recorrido
+// de la tabla) usando FILTER, en lugar de cuatro COUNT separados.
+//
+// "Vencida" = no completada y con fecha de vencimiento anterior a hoy. Las
+// completadas nunca son vencidas, y "vence hoy" todavia no cuenta como vencida.
+// La fecha de hoy la pone la propia base (CURRENT_DATE), asi que no depende de la
+// zona horaria del servidor de la API. COUNT sobre cero filas devuelve 0 (no NULL),
+// por eso un usuario sin tareas obtiene todo en cero sin tratamiento especial.
+func (r *TareaRepoPG) Resumen(ctx context.Context, usuarioID int64) (domain.ResumenTareas, error) {
+	const consulta = `
+		SELECT
+			COUNT(*),
+			COUNT(*) FILTER (WHERE NOT completada),
+			COUNT(*) FILTER (WHERE completada),
+			COUNT(*) FILTER (WHERE NOT completada AND vence < CURRENT_DATE)
+		FROM tareas
+		WHERE usuario_id = $1`
+
+	var res domain.ResumenTareas
+	err := r.pool.QueryRow(ctx, consulta, usuarioID).Scan(&res.Total, &res.Pendientes, &res.Completadas, &res.Vencidas)
+	return res, err
 }
 
 func escanearTarea(fila pgx.Row) (domain.Tarea, error) {
@@ -251,4 +284,3 @@ func escaparLike(s string) string {
 	r := strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
 	return r.Replace(s)
 }
-

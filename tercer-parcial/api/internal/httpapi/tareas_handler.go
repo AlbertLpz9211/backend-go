@@ -20,14 +20,34 @@ func nuevoTareasHandler(svc *service.TareaService) *tareasHandler {
 	return &tareasHandler{svc: svc}
 }
 
+// resumen devuelve los contadores del tablero del usuario (con cache en Redis).
+func (h *tareasHandler) resumen(w http.ResponseWriter, r *http.Request) {
+	usuarioID, ok := usuarioAutenticado(w, r)
+	if !ok {
+		return
+	}
+
+	res, err := h.svc.Resumen(r.Context(), usuarioID)
+	if err != nil {
+		responderErrorServicio(w, err)
+		return
+	}
+	responderJSON(w, http.StatusOK, res)
+}
+
 func (h *tareasHandler) listar(w http.ResponseWriter, r *http.Request) {
+	usuarioID, ok := usuarioAutenticado(w, r)
+	if !ok {
+		return
+	}
+
 	filtro, err := parsearFiltro(r)
 	if err != nil {
 		responderError(w, http.StatusBadRequest, "parametro_invalido", err.Error(), nil)
 		return
 	}
 
-	pagina, err := h.svc.Listar(r.Context(), filtro)
+	pagina, err := h.svc.Listar(r.Context(), usuarioID, filtro)
 	if err != nil {
 		responderErrorServicio(w, err)
 		return
@@ -40,13 +60,18 @@ func (h *tareasHandler) listar(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *tareasHandler) crear(w http.ResponseWriter, r *http.Request) {
+	usuarioID, ok := usuarioAutenticado(w, r)
+	if !ok {
+		return
+	}
+
 	var entrada service.EntradaCrearTarea
 	if err := decodificarJSON(w, r, &entrada); err != nil {
 		responderError(w, http.StatusBadRequest, "json_invalido", "cuerpo JSON no válido", nil)
 		return
 	}
 
-	creada, err := h.svc.Crear(r.Context(), entrada)
+	creada, err := h.svc.Crear(r.Context(), usuarioID, entrada)
 	if err != nil {
 		responderErrorServicio(w, err)
 		return
@@ -57,13 +82,18 @@ func (h *tareasHandler) crear(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *tareasHandler) obtener(w http.ResponseWriter, r *http.Request) {
+	usuarioID, ok := usuarioAutenticado(w, r)
+	if !ok {
+		return
+	}
+
 	id, err := extraerID(r)
 	if err != nil {
 		responderError(w, http.StatusBadRequest, "parametro_invalido", err.Error(), nil)
 		return
 	}
 
-	tarea, err := h.svc.Obtener(r.Context(), id)
+	tarea, err := h.svc.Obtener(r.Context(), usuarioID, id)
 	if err != nil {
 		responderErrorServicio(w, err)
 		return
@@ -73,6 +103,11 @@ func (h *tareasHandler) obtener(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *tareasHandler) actualizar(w http.ResponseWriter, r *http.Request) {
+	usuarioID, ok := usuarioAutenticado(w, r)
+	if !ok {
+		return
+	}
+
 	id, err := extraerID(r)
 	if err != nil {
 		responderError(w, http.StatusBadRequest, "parametro_invalido", err.Error(), nil)
@@ -85,7 +120,7 @@ func (h *tareasHandler) actualizar(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	actualizada, err := h.svc.Actualizar(r.Context(), id, entrada)
+	actualizada, err := h.svc.Actualizar(r.Context(), usuarioID, id, entrada)
 	if err != nil {
 		responderErrorServicio(w, err)
 		return
@@ -95,6 +130,11 @@ func (h *tareasHandler) actualizar(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *tareasHandler) actualizarParcial(w http.ResponseWriter, r *http.Request) {
+	usuarioID, ok := usuarioAutenticado(w, r)
+	if !ok {
+		return
+	}
+
 	id, err := extraerID(r)
 	if err != nil {
 		responderError(w, http.StatusBadRequest, "parametro_invalido", err.Error(), nil)
@@ -107,7 +147,7 @@ func (h *tareasHandler) actualizarParcial(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	actualizada, err := h.svc.ActualizarParcial(r.Context(), id, entrada)
+	actualizada, err := h.svc.ActualizarParcial(r.Context(), usuarioID, id, entrada)
 	if err != nil {
 		responderErrorServicio(w, err)
 		return
@@ -117,13 +157,18 @@ func (h *tareasHandler) actualizarParcial(w http.ResponseWriter, r *http.Request
 }
 
 func (h *tareasHandler) eliminar(w http.ResponseWriter, r *http.Request) {
+	usuarioID, ok := usuarioAutenticado(w, r)
+	if !ok {
+		return
+	}
+
 	id, err := extraerID(r)
 	if err != nil {
 		responderError(w, http.StatusBadRequest, "parametro_invalido", err.Error(), nil)
 		return
 	}
 
-	if err := h.svc.Eliminar(r.Context(), id); err != nil {
+	if err := h.svc.Eliminar(r.Context(), usuarioID, id); err != nil {
 		responderErrorServicio(w, err)
 		return
 	}
@@ -187,4 +232,3 @@ func parsearFiltro(r *http.Request) (domain.FiltroTareas, error) {
 
 	return filtro, nil
 }
-

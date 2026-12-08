@@ -32,4 +32,3 @@ func generarRequestID() string {
 	n := contadorPeticiones.Add(1)
 	return fmt.Sprintf("req-%d-%d", time.Now().UnixNano(), n)
 }
-

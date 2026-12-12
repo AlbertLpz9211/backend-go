@@ -11,3 +11,28 @@ services:
         sync: false
       - key: CORS_ORIGENES
         sync: false
+      # --- Paso 3: autenticacion ---
+      # Render genera un valor aleatorio la primera vez; no se guarda en git.
+      # (Sin JWT_SECRETO la API se niega a arrancar; minimo 32 caracteres.)
+      - key: JWT_SECRETO
+        generateValue: true
+      - key: JWT_DURACION
+        value: 24h
+      # --- Paso 3: cache (opcional) ---
+      # Pega aqui la URL de Upstash (rediss://...) o la URL interna de Render Key
+      # Value. Si la dejas vacia, la API corre sin cache.
+      - key: REDIS_URL
+        sync: false
+      - key: RESUMEN_TTL
+        value: 60s
+
+# Alternativa a Upstash: un Key Value de Render (Redis compatible) en el mismo
+# blueprint. Descomenta el bloque y reemplaza el valor de REDIS_URL de arriba por
+#   fromService: { type: keyvalue, name: tareas-redis, property: connectionString }
+# (Esta variante NO se probo; consulta la documentacion vigente de Render.)
+#
+#  - type: keyvalue
+#    name: tareas-redis
+#    plan: free
+#    maxmemoryPolicy: allkeys-lru
+#    ipAllowList: []   # solo accesible desde dentro de Render

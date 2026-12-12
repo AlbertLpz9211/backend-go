@@ -7,8 +7,11 @@ services:
       POSTGRES_PASSWORD: tareas
       POSTGRES_DB: tareas
     volumes:
+      # Orden alfabético = orden de ejecución. OJO: estos archivos SOLO corren con el
+      # volumen vacío. Si ya tenías datos del paso 2: docker compose down -v
       - ./migraciones/000001_tareas.up.sql:/docker-entrypoint-initdb.d/01_tareas.sql:ro
-      - ./migraciones/semilla.sql:/docker-entrypoint-initdb.d/02_semilla.sql:ro
+      - ./migraciones/000002_usuarios.up.sql:/docker-entrypoint-initdb.d/02_usuarios.sql:ro
+      - ./migraciones/semilla.sql:/docker-entrypoint-initdb.d/03_semilla.sql:ro
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U tareas -d tareas"]
@@ -19,6 +22,18 @@ services:
     ports:
       - "5432:5432"
 
+  # Redis 7: caché del resumen de tareas. La API funciona aunque este servicio se
+  # apague (degradación elegante): solo que el resumen se calcula siempre en Postgres.
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    ports:
+      - "6379:6379"
+
   # API REST en Go compilada con el Dockerfile multietapa.
   # Nota: si en lugar de imagen compilada se usa una imagen golang con comando,
   # usar: sh -c "go build -o /tmp/api ./cmd/api && exec /tmp/api" (y NO go run).
@@ -27,10 +42,24 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      # Redis es opcional para la API; se espera su arranque solo para que el
+      # laboratorio inicie con la caché ya disponible.
+      redis:
+        condition: service_healthy
     environment:
       DATABASE_URL: postgres://tareas:tareas@db:5432/tareas?sslmode=disable
       PORT: "8080"
       CORS_ORIGENES: http://localhost:5173,http://localhost:8081
+      # Secreto SOLO de laboratorio. En producción: un valor aleatorio propio
+      # (por ejemplo: openssl rand -base64 48) guardado como secreto, nunca en git.
+      JWT_SECRETO: ${JWT_SECRETO:-secreto-solo-para-el-laboratorio-no-usar-en-produccion}
+      JWT_DURACION: 24h
+      # Sin REDIS_URL la API corre sin caché.
+      REDIS_URL: redis://redis:6379/0
+      RESUMEN_TTL: 60s
+    # Puerto FIJO 8080: el cliente web espera la API ahi. Un puerto fijo impide
+    # "--scale api=2" (dos contenedores no pueden ocupar el mismo puerto del
+    # anfitrion); para escalar se usa el archivo compose.escalado.yaml.
     ports:
       - "8080:8080"
 

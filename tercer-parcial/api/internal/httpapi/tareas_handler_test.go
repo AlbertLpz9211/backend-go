@@ -14,12 +14,14 @@ import (
 	"time"
 
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/domain"
-	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/service"
 )
 
+// repoFalsoHTTP es un doble en memoria del puerto TareaRepo. Recuerda el dueño de
+// cada tarea para que las pruebas de aislamiento tengan algo que comprobar.
 type repoFalsoHTTP struct {
 	siguienteID int64
 	tareas      map[int64]domain.Tarea
+	duenos      map[int64]int64
 	reloj       time.Time
 }
 
@@ -27,11 +29,12 @@ func nuevoRepoFalsoHTTP() *repoFalsoHTTP {
 	return &repoFalsoHTTP{
 		siguienteID: 1,
 		tareas:      make(map[int64]domain.Tarea),
+		duenos:      make(map[int64]int64),
 		reloj:       time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC),
 	}
 }
 
-func (r *repoFalsoHTTP) Crear(_ context.Context, t domain.Tarea) (domain.Tarea, error) {
+func (r *repoFalsoHTTP) Crear(_ context.Context, usuarioID int64, t domain.Tarea) (domain.Tarea, error) {
 	t.ID = r.siguienteID
 	r.siguienteID++
 	if t.Creada.IsZero() {
@@ -42,21 +45,25 @@ func (r *repoFalsoHTTP) Crear(_ context.Context, t domain.Tarea) (domain.Tarea, 
 		t.Actualizada = t.Creada
 	}
 	r.tareas[t.ID] = clonarTareaHTTP(t)
+	r.duenos[t.ID] = usuarioID
 	return clonarTareaHTTP(t), nil
 }
 
-func (r *repoFalsoHTTP) Obtener(_ context.Context, id int64) (domain.Tarea, error) {
+func (r *repoFalsoHTTP) Obtener(_ context.Context, usuarioID, id int64) (domain.Tarea, error) {
 	t, ok := r.tareas[id]
-	if !ok {
+	if !ok || r.duenos[id] != usuarioID {
 		return domain.Tarea{}, domain.ErrNoEncontrado
 	}
 	return clonarTareaHTTP(t), nil
 }
 
-func (r *repoFalsoHTTP) Listar(_ context.Context, f domain.FiltroTareas) (domain.Pagina[domain.Tarea], error) {
+func (r *repoFalsoHTTP) Listar(_ context.Context, usuarioID int64, f domain.FiltroTareas) (domain.Pagina[domain.Tarea], error) {
 	qNorm := normalizarHTTP(f.Texto)
 	filtradas := make([]domain.Tarea, 0, len(r.tareas))
 	for _, t := range r.tareas {
+		if r.duenos[t.ID] != usuarioID {
+			continue
+		}
 		if f.Estado != nil {
 			if *f.Estado == domain.EstadoPendiente && t.Completada {
 				continue
@@ -134,9 +141,9 @@ func (r *repoFalsoHTTP) Listar(_ context.Context, f domain.FiltroTareas) (domain
 	}, nil
 }
 
-func (r *repoFalsoHTTP) Actualizar(_ context.Context, t domain.Tarea) (domain.Tarea, error) {
+func (r *repoFalsoHTTP) Actualizar(_ context.Context, usuarioID int64, t domain.Tarea) (domain.Tarea, error) {
 	actual, ok := r.tareas[t.ID]
-	if !ok {
+	if !ok || r.duenos[t.ID] != usuarioID {
 		return domain.Tarea{}, domain.ErrNoEncontrado
 	}
 	t.Creada = actual.Creada
@@ -146,12 +153,34 @@ func (r *repoFalsoHTTP) Actualizar(_ context.Context, t domain.Tarea) (domain.Ta
 	return clonarTareaHTTP(t), nil
 }
 
-func (r *repoFalsoHTTP) Eliminar(_ context.Context, id int64) error {
-	if _, ok := r.tareas[id]; !ok {
+func (r *repoFalsoHTTP) Eliminar(_ context.Context, usuarioID, id int64) error {
+	if _, ok := r.tareas[id]; !ok || r.duenos[id] != usuarioID {
 		return domain.ErrNoEncontrado
 	}
 	delete(r.tareas, id)
+	delete(r.duenos, id)
 	return nil
+}
+
+// Resumen calcula los contadores de las tareas del usuario con la fecha de hoy (UTC).
+func (r *repoFalsoHTTP) Resumen(_ context.Context, usuarioID int64) (domain.ResumenTareas, error) {
+	hoy := time.Now().UTC().Format("2006-01-02")
+	var res domain.ResumenTareas
+	for id, t := range r.tareas {
+		if r.duenos[id] != usuarioID {
+			continue
+		}
+		res.Total++
+		if t.Completada {
+			res.Completadas++
+			continue
+		}
+		res.Pendientes++
+		if t.Vence != nil && *t.Vence < hoy {
+			res.Vencidas++
+		}
+	}
+	return res, nil
 }
 
 func clonarTareaHTTP(t domain.Tarea) domain.Tarea {
@@ -194,11 +223,14 @@ type sobreErrorResp struct {
 	} `json:"error"`
 }
 
-func nuevoServidorPrueba() (http.Handler, *repoFalsoHTTP) {
-	repo := nuevoRepoFalsoHTTP()
-	svc := service.NuevoTareaService(repo)
-	enrutador := NuevoEnrutador(svc, []string{"http://localhost:5173"})
-	return enrutador, repo
+// nuevoServidorPrueba devuelve el enrutador completo con la sesion de Ana YA
+// iniciada: cada peticion lleva su cabecera Authorization sin que cada prueba la
+// repita. Las pruebas que hablan de autenticacion usan nuevoEntornoHTTP, que
+// entrega el enrutador "crudo" y permite elegir el token a mano.
+func nuevoServidorPrueba(t *testing.T) (http.Handler, *repoFalsoHTTP) {
+	t.Helper()
+	e := nuevoEntornoHTTP(t)
+	return e.conSesion(e.tokenAna), e.repoTareas
 }
 
 func ejecutarPeticion(h http.Handler, metodo, ruta, cuerpo string, cabeceras map[string]string) *httptest.ResponseRecorder {
@@ -257,7 +289,7 @@ func verificarErrorSobre(t *testing.T, rec *httptest.ResponseRecorder, codigoHTT
 }
 
 func TestSalud(t *testing.T) {
-	srv, _ := nuevoServidorPrueba()
+	srv, _ := nuevoServidorPrueba(t)
 	rec := ejecutarPeticion(srv, http.MethodGet, "/salud", "", nil)
 
 	if rec.Code != http.StatusOK {
@@ -277,7 +309,7 @@ func TestSalud(t *testing.T) {
 }
 
 func TestMiddlewareRequestID(t *testing.T) {
-	srv, _ := nuevoServidorPrueba()
+	srv, _ := nuevoServidorPrueba(t)
 
 	recGenerado := ejecutarPeticion(srv, http.MethodGet, "/salud", "", nil)
 	if recGenerado.Code != http.StatusOK {
@@ -299,7 +331,7 @@ func TestMiddlewareRequestID(t *testing.T) {
 }
 
 func TestCORSYPreflight(t *testing.T) {
-	srv, _ := nuevoServidorPrueba()
+	srv, _ := nuevoServidorPrueba(t)
 
 	preflight := ejecutarPeticion(srv, http.MethodOptions, "/api/tareas", "", map[string]string{
 		"Origin":                         "http://localhost:5173",
@@ -336,7 +368,7 @@ func TestCORSYPreflight(t *testing.T) {
 }
 
 func TestCrearTareaPOST(t *testing.T) {
-	srv, _ := nuevoServidorPrueba()
+	srv, _ := nuevoServidorPrueba(t)
 
 	// Creacion valida con prioridad vacia (debe tomar "media") y fecha valida
 	rec := ejecutarPeticion(srv, http.MethodPost, "/api/tareas",
@@ -405,8 +437,8 @@ func TestCrearTareaPOST(t *testing.T) {
 }
 
 func TestObtenerTareaGET(t *testing.T) {
-	srv, repo := nuevoServidorPrueba()
-	creada, _ := repo.Crear(context.Background(), domain.Tarea{
+	srv, repo := nuevoServidorPrueba(t)
+	creada, _ := repo.Crear(context.Background(), e2eAnaID, domain.Tarea{
 		Titulo:      "Leer enunciado",
 		Descripcion: "Detalles",
 		Prioridad:   domain.PrioridadAlta,
@@ -432,7 +464,7 @@ func TestObtenerTareaGET(t *testing.T) {
 }
 
 func TestListarTareasFiltrosOrdenPaginacion(t *testing.T) {
-	srv, repo := nuevoServidorPrueba()
+	srv, repo := nuevoServidorPrueba(t)
 	ctx := context.Background()
 
 	// Lista vacia debe serializar "datos": [] (nunca null)
@@ -449,10 +481,10 @@ func TestListarTareasFiltrosOrdenPaginacion(t *testing.T) {
 	}
 
 	v1, v2 := "2026-12-20", "2026-12-05"
-	_, _ = repo.Crear(ctx, domain.Tarea{Titulo: "Revisión de código", Descripcion: "Modulo auth", Prioridad: domain.PrioridadBaja, Completada: false, Vence: &v1})
-	_, _ = repo.Crear(ctx, domain.Tarea{Titulo: "Diseñar API", Descripcion: "Rutas REST", Prioridad: domain.PrioridadAlta, Completada: false, Vence: &v2})
-	_, _ = repo.Crear(ctx, domain.Tarea{Titulo: "Escribir guia", Descripcion: "Revision final", Prioridad: domain.PrioridadMedia, Completada: true, Vence: nil})
-	_, _ = repo.Crear(ctx, domain.Tarea{Titulo: "Cerrar acta", Descripcion: "Notas", Prioridad: domain.PrioridadAlta, Completada: true, Vence: nil})
+	_, _ = repo.Crear(ctx, e2eAnaID, domain.Tarea{Titulo: "Revisión de código", Descripcion: "Modulo auth", Prioridad: domain.PrioridadBaja, Completada: false, Vence: &v1})
+	_, _ = repo.Crear(ctx, e2eAnaID, domain.Tarea{Titulo: "Diseñar API", Descripcion: "Rutas REST", Prioridad: domain.PrioridadAlta, Completada: false, Vence: &v2})
+	_, _ = repo.Crear(ctx, e2eAnaID, domain.Tarea{Titulo: "Escribir guia", Descripcion: "Revision final", Prioridad: domain.PrioridadMedia, Completada: true, Vence: nil})
+	_, _ = repo.Crear(ctx, e2eAnaID, domain.Tarea{Titulo: "Cerrar acta", Descripcion: "Notas", Prioridad: domain.PrioridadAlta, Completada: true, Vence: nil})
 
 	// Busqueda sin acentos ni mayusculas en titulo y descripcion
 	recQ := ejecutarPeticion(srv, http.MethodGet, "/api/tareas?q=revision&orden=titulo", "", nil)
@@ -516,9 +548,9 @@ func TestListarTareasFiltrosOrdenPaginacion(t *testing.T) {
 }
 
 func TestActualizarPUT(t *testing.T) {
-	srv, repo := nuevoServidorPrueba()
+	srv, repo := nuevoServidorPrueba(t)
 	v := "2026-12-10"
-	seed, _ := repo.Crear(context.Background(), domain.Tarea{
+	seed, _ := repo.Crear(context.Background(), e2eAnaID, domain.Tarea{
 		Titulo:      "Inicial",
 		Descripcion: "Desc inicial",
 		Prioridad:   domain.PrioridadBaja,
@@ -560,9 +592,9 @@ func TestActualizarPUT(t *testing.T) {
 }
 
 func TestActualizarParcialPATCH(t *testing.T) {
-	srv, repo := nuevoServidorPrueba()
+	srv, repo := nuevoServidorPrueba(t)
 	v := "2026-11-30"
-	seed, _ := repo.Crear(context.Background(), domain.Tarea{
+	seed, _ := repo.Crear(context.Background(), e2eAnaID, domain.Tarea{
 		Titulo:      "Titulo estable",
 		Descripcion: "Desc estable",
 		Prioridad:   domain.PrioridadAlta,
@@ -630,8 +662,8 @@ func TestActualizarParcialPATCH(t *testing.T) {
 }
 
 func TestEliminarDELETE(t *testing.T) {
-	srv, repo := nuevoServidorPrueba()
-	seed, _ := repo.Crear(context.Background(), domain.Tarea{
+	srv, repo := nuevoServidorPrueba(t)
+	seed, _ := repo.Crear(context.Background(), e2eAnaID, domain.Tarea{
 		Titulo:    "Por borrar",
 		Prioridad: domain.PrioridadMedia,
 	})
@@ -654,4 +686,3 @@ func TestEliminarDELETE(t *testing.T) {
 	rec400 := ejecutarPeticion(srv, http.MethodDelete, "/api/tareas/abc", "", nil)
 	verificarErrorSobre(t, rec400, http.StatusBadRequest, "parametro_invalido", false)
 }
-

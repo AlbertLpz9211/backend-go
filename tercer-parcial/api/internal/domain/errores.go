@@ -11,6 +11,12 @@ var (
 	ErrNoEncontrado = errors.New("recurso no encontrado")
 	ErrDuplicado    = errors.New("el recurso ya existe")
 	ErrConflicto    = errors.New("conflicto de estado")
+
+	// ErrCredencialesInvalidas se usa al iniciar sesion; NO distingue entre
+	// "el correo no existe" y "la contrasena es incorrecta" a proposito.
+	ErrCredencialesInvalidas = errors.New("correo o contraseña incorrectos")
+	// ErrTokenInvalido cubre token mal formado, con firma falsa o expirado.
+	ErrTokenInvalido = errors.New("token no válido")
 )
 
 // ErrValidacion indica que campo fallo y por que regla de negocio.
@@ -51,4 +57,3 @@ func (e ErroresValidacion) MapaCampos() map[string]string {
 	}
 	return campos
 }
-

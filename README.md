@@ -10,6 +10,39 @@ Código de las demostraciones de clase. Cada sesión vive en su propia carpeta
 | 2 | 22 sep | 1.2 Go frente a Node.js, Python y Java. Gorutinas y canales | [`demos-sesion2/`](demos-sesion2/) |
 | 4 | 29 sep | 2.1 REST y `net/http`. La API en Kubernetes (kind) | [`demos-sesion4/`](demos-sesion4/) |
 | 11 | 27 oct | 3.2 CRUD completo de la biblioteca con Go + PostgreSQL en Docker Compose | [`demos-sesion11/`](demos-sesion11/) |
+| 19–22 | 25 nov – 8 dic | Laboratorio del tercer parcial: la **API de Tareas**, construida por ingeniería inversa de un cliente React | [`tercer-parcial/`](tercer-parcial/) |
+
+## Tercer parcial: la API de Tareas
+
+El laboratorio del tercer parcial no empieza por el servidor, sino por el **cliente**. En
+[`tercer-parcial/cliente/`](tercer-parcial/cliente/) hay una aplicación React + TypeScript + Vite
+**terminada** que gestiona tareas y que no tiene servidor. Leyéndola —su código, su tráfico de red y
+sus errores de consola— se deduce qué API necesita, y esa API se construye en Go, **un paso por
+sesión**, hasta que el cliente funciona completo.
+
+La regla del laboratorio: **el cliente no se toca.** Es "el cliente que nos contrató". Si algo no
+funciona, el que falla es el servidor.
+
+La API de referencia está en [`tercer-parcial/api/`](tercer-parcial/api/), con una **etiqueta por paso**:
+
+| Etiqueta | Sesión | Qué congela |
+| --- | --- | --- |
+| [`paso-1`](../../tree/paso-1) | 25 nov | Esqueleto con chi, `GET /salud`, CORS y Dockerfile multietapa |
+| [`paso-2`](../../tree/paso-2) | 1 dic | CRUD completo, error único con `campos`, paginación y filtros, configuración por entorno y despliegue |
+| [`paso-3`](../../tree/paso-3) | 2 dic | Registro y login (bcrypt + JWT), aislamiento por usuario (**404, no 403**) y resumen cacheado en Redis |
+| [`paso-4`](../../tree/paso-4) | 8 dic | `slog` con `X-Request-ID`, `/metrics` de Prometheus, `/salud` profundo y límite de tasa (429 + `Retry-After`) |
+
+Quien se atrase en un paso toma la etiqueta anterior y sigue con el grupo.
+
+Para montarlo todo de cero y verificarlo:
+
+```bash
+cd tercer-parcial/api
+./montar_laboratorio.sh      # levanta Postgres, Redis y la API, migra, siembra, prueba y hace el humo
+```
+
+Cada paso trae su evidencia ejecutada: `VERIFICACION_PASO3.md` y `VERIFICACION_PASO4.md` recogen los
+comandos y sus salidas literales, incluido lo que **no** se pudo verificar.
 
 ## Requisitos
 

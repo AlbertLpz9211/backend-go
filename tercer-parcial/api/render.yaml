@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: tareas-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /salud
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGENES
+        sync: false

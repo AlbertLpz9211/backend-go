@@ -1,0 +1,14 @@
+===== par 1: SIN indices =====
+q150_sin_indices	1	3.79	90.93	107.6	158.75	42240	352	0
+===== par 1: CON indices =====
+q150_con_indices	1	2.98	28.44	94.71	146.22	43608	363.4	0
+===== par 2: SIN indices =====
+q150_sin_indices	1	4.08	90.73	105	148.25	42378	353.2	0
+===== par 2: CON indices =====
+q150_con_indices	1	3.05	47.86	101.95	176.79	43230	360.3	0
+===== par 3: SIN indices =====
+q150_sin_indices	1	4.28	91.48	107.02	152.3	42246	352.1	0
+===== par 3: CON indices =====
+q150_con_indices	1	3.07	39.75	99.45	161.08	43344	361.2	0
+===== fin =====
+--- trap: restaurando indices ---

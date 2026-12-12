@@ -67,9 +67,18 @@ func NuevoEnrutador(d Dependencias) chi.Router {
 	//  1. RequestID: genera/respeta el id y lo mete al contexto. Va primero para que
 	//     TODO lo de adentro (incluido el log de la peticion) lo conozca.
 	//  2. Observabilidad: mide y registra. Va ANTES de CORS y del Recoverer para
-	//     que cuenten tambien las respuestas que ellos producen (el 204 del preflight,
+	//     que cuenten tambien las respuestas que ellos producen (la del preflight,
 	//     el 500 de un panic).
-	//  3. CORS: contesta el preflight sin pedir token.
+	//  3. CORS: contesta el preflight sin pedir token. OJO con el codigo: go-chi/cors
+	//     responde el preflight con 200, no con 204 (el estandar permite cualquier
+	//     2xx). Medido:
+	//         curl -s -o /dev/null -w '%{http_code}\n' -X OPTIONS \
+	//           localhost:8080/api/tareas -H 'Origin: http://localhost:5173' \
+	//           -H 'Access-Control-Request-Method: POST'     -> 200
+	//     Y otra sorpresa de CORS: Access-Control-Allow-Headers solo aparece si el
+	//     preflight PREGUNTA por ella (cabecera Access-Control-Request-Headers), y
+	//     Access-Control-Expose-Headers NO viaja nunca en el preflight, solo en la
+	//     respuesta real.
 	//  4. Recuperar: convierte un panic en 500.
 	r.Use(middlewareRequestID)
 	r.Use(middlewareObservabilidad(log, metricas))

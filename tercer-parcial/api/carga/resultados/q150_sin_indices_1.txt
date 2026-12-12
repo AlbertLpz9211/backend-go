@@ -1,0 +1,79 @@
+
+
+  █ THRESHOLDS 
+
+    checks{fase:medicion}
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{fase:medicion,tipo:buscar}
+    ✓ 'p(95)<10000' p(95)=157.59ms
+
+    http_req_duration{fase:medicion,tipo:completar}
+    ✓ 'p(95)<10000' p(95)=52.31ms
+
+    http_req_duration{fase:medicion,tipo:detalle}
+    ✓ 'p(95)<10000' p(95)=32.12ms
+
+    http_req_duration{fase:medicion,tipo:filtrar}
+    ✓ 'p(95)<10000' p(95)=58.59ms
+
+    http_req_duration{fase:medicion,tipo:listar}
+    ✓ 'p(95)<10000' p(95)=55.15ms
+
+    http_req_duration{fase:medicion,tipo:resumen}
+    ✓ 'p(95)<10000' p(95)=26.02ms
+
+    http_req_duration{fase:medicion}
+    ✓ 'p(95)<500' p(95)=107.01ms
+    ✓ 'p(99)<1000' p(99)=152.29ms
+
+    http_reqs{fase:medicion}
+    ✓ 'count>0' count=42246
+
+    respuestas_malas{fase:medicion}
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 42816   288.134404/s
+    checks_succeeded...: 100.00% 42816 out of 42816
+    checks_failed......: 0.00%   0 out of 42816
+
+    ✓ listar sin filtros -> 200
+    ✓ listar filtrado -> 200
+    ✓ buscar por texto -> 200
+    ✓ detalle -> 200
+    ✓ marcar completada -> 200
+    ✓ resumen -> 200
+
+    CUSTOM
+    respuestas_malas.....................: 0.00%  0 out of 42816
+      { fase:medicion }..................: 0.00%  0 out of 42246
+
+    HTTP
+    http_req_duration....................: avg=25.55ms  min=475.87µs med=4.26ms  p(90)=91.38ms  p(95)=106.72ms p(99)=151.88ms max=284ms   
+      { expected_response:true }.........: avg=25.55ms  min=475.87µs med=4.26ms  p(90)=91.38ms  p(95)=106.72ms p(99)=151.88ms max=284ms   
+      { fase:medicion,tipo:buscar }......: avg=103.51ms min=82.89ms  med=93.83ms p(90)=133.76ms p(95)=157.59ms p(99)=199.61ms max=284ms   
+      { fase:medicion,tipo:completar }...: avg=10.16ms  min=913.29µs med=2.07ms  p(90)=32.56ms  p(95)=52.31ms  p(99)=96.85ms  max=175.73ms
+      { fase:medicion,tipo:detalle }.....: avg=5.9ms    min=500.62µs med=1.11ms  p(90)=19.07ms  p(95)=32.12ms  p(99)=57.84ms  max=91.33ms 
+      { fase:medicion,tipo:filtrar }.....: avg=16.62ms  min=2.46ms   med=9.57ms  p(90)=39.32ms  p(95)=58.59ms  p(99)=96.14ms  max=153.82ms
+      { fase:medicion,tipo:listar }......: avg=11.33ms  min=1.34ms   med=2.87ms  p(90)=33.38ms  p(95)=55.15ms  p(99)=104.21ms max=150ms   
+      { fase:medicion,tipo:resumen }.....: avg=6.23ms   min=475.87µs med=3.13ms  p(90)=15.75ms  p(95)=26.02ms  p(99)=54.65ms  max=100.83ms
+      { fase:medicion }..................: avg=25.62ms  min=475.87µs med=4.27ms  p(90)=91.48ms  p(95)=107.01ms p(99)=152.29ms max=284ms   
+    http_req_failed......................: 0.00%  0 out of 42836
+    http_reqs............................: 42836  288.268996/s
+      { fase:medicion }..................: 42246  284.298534/s
+
+    EXECUTION
+    iteration_duration...................: avg=2.26s    min=1.49s    med=2.25s   p(90)=2.54s    p(95)=2.61s    p(99)=2.76s    max=2.99s   
+    iterations...........................: 7136   48.022401/s
+    vus..................................: 5      min=0          max=150
+    vus_max..............................: 160    min=160        max=160
+
+    NETWORK
+    data_received........................: 143 MB 961 kB/s
+    data_sent............................: 13 MB  90 kB/s
+
+
+

@@ -1039,43 +1039,105 @@ DO
 - **Umbrales:** `p(99)<1000` pasó solo en 1 de las 5 corridas (985 ms) y `p(95)<500` en ninguna.
 - **Costo:** los índices ocupan 21 MB más y **encarecen las escrituras 2-3 veces** (tabla de arriba).
 
-### Comparación a carga moderada (150 VU): el mismo cambio, sin saturar
+### Comparación a carga moderada (150 VU): remedida el 12-dic, y la serie anterior RETIRADA
 
-Para ver el efecto del mismo cambio **sin** saturar la base se repitió la medición con **150 VU** (misma metodología: 5 corridas, meseta de 90 s; el "antes" se obtuvo quitando los dos índices con `DROP INDEX` y el "después" con ellos). Salida literal de cada serie:
+> **Aviso.** La serie de 150 VU que contenía antes esta sección (p95 de **464** a **14.5 ms**, -97 %) **se retira: no es
+> reproducible**. Al repetirla con la máquina en reposo, el lado "antes" sale **cuatro veces más rápido** de lo que
+> decía aquella serie, y la conclusión que se sacaba de ella ("a carga moderada el cambio se nota en todos los
+> percentiles") **es falsa**. Lo que sigue es la medición que sí se reproduce. La causa de la discrepancia se
+> investigó y **no se encontró**: ver "Lo que no se pudo explicar", más abajo.
+
+**Metodología de la remedida (12-dic).** Máquina en reposo (ningún otro proceso de trabajo). **Tres pares intercalados**
+más una corrida suelta previa = **4 corridas por lado**. En cada par se quitan los dos índices (`DROP INDEX`), se corre
+`ANALYZE`, se mide; se vuelven a crear con la migración 000003, `ANALYZE`, y se mide otra vez. Intercalar protege contra
+la deriva: si la máquina se calienta o se enfría, afecta a los dos lados por igual.
+
+**Dónde están las salidas crudas.** Las tres corridas de cada lado se lanzaron con la misma etiqueta, así que en
+`carga/resultados/` solo sobrevive el JSON de la última de cada triple (`q150_sin_indices_1.json`,
+`q150_con_indices_1.json`, y sus equivalentes de 400 VU); **las tres líneas de cada lado están completas** en
+`carga/resultados/remedida_12dic_150vu.log` y `remedida_12dic_400vu.log`, que son los registros de los dos guiones
+que las corrieron. La corrida suelta previa sí conserva su JSON propio
+(`antes150_maquina_en_reposo_1.json` y `despues150_maquina_en_reposo_1.json`).
 
 ```text
-# despues150 (con los índices)
-despues150	1	1.97	11.87	14.23	18.36	44886	374.1	0
-despues150	2	2.04	11.9	14.26	18.3	44772	373.1	0
-despues150	3	2.07	12.07	14.51	18.43	44862	373.9	0
-despues150	4	2.11	12.26	14.78	19.14	44766	373.1	0
-despues150	5	2.17	12.36	14.82	18.89	44826	373.6	0
-
-# antes150 (sin los índices)
-NOTICE:  relation "tareas_estado_inicial" already exists, skipping
-antes150	1	150.63	402.38	471	584.68	30138	251.2	0
-antes150	2	150.85	383.61	463.92	567.92	30294	252.5	0
-antes150	3	152.35	393.38	461.7	567.98	30246	252.1	0
-antes150	4	154.58	406.79	476.39	605.6	30000	250	0
-antes150	5	127.98	375.7	445.24	561.32	31086	259.1	0
+# sin los indices                                p50     p90    p95     p99    reqs    req/s  malas
+q150_sin_indices  (3 pares + 1 suelta)          3.79   90.93  107.60  158.75   42240  352.0   0
+                                                4.08   90.73  105.00  148.25   42378  353.2   0
+                                                4.28   91.48  107.02  152.30   42246  352.1   0
+                                                4.11   91.18  107.48  158.21   42258  352.2   0
+# con los indices
+q150_con_indices                                2.98   28.44   94.71  146.22   43608  363.4   0
+                                                3.05   47.86  101.95  176.79   43230  360.3   0
+                                                3.07   39.75   99.45  161.08   43344  361.2   0
+                                                2.84   27.24   95.44  149.50   43716  364.3   0
 ```
 
-| Métrica | Antes (150 VU) media (mín - máx) | Después (150 VU) media (mín - máx) | Cambio de la media |
+| Métrica | Sin índices, media (mín - máx) | Con índices, media (mín - máx) | Cambio de la media |
 |---|---|---|---|
-| p50 (ms) | 147.3 (128.0 - 154.6) | 2.1 (2.0 - 2.2) | -98.6 % |
-| p90 (ms) | 392.4 (375.7 - 406.8) | 12.1 (11.9 - 12.4) | -96.9 % |
-| p95 (ms) | 463.6 (445.2 - 476.4) | 14.5 (14.2 - 14.8) | -96.9 % |
-| p99 (ms) | 577.5 (561.3 - 605.6) | 18.6 (18.3 - 19.1) | -96.8 % |
-| req/s | 253.0 (250.0 - 259.1) | 373.6 (373.1 - 374.1) | +47.7 % |
-| Respuestas malas (%) | 0 (0 - 0) | 0 (0 - 0) | sin cambio |
-| Umbral `p(95)<500` cumplido | 5 de 5 corridas | 5 de 5 corridas | |
-| Umbral `p(99)<1000` cumplido | 5 de 5 corridas | 5 de 5 corridas | |
+| p50 (ms) | 4.1 (3.8 - 4.3) | 3.0 (2.8 - 3.1) | -27 % |
+| **p90 (ms)** | **91.1 (90.7 - 91.5)** | **35.8 (27.2 - 47.9)** | **-61 %** |
+| p95 (ms) | 106.8 (105.0 - 107.6) | 97.9 (94.7 - 102.0) | -8 % |
+| p99 (ms) | 154.4 (148.2 - 158.8) | 158.4 (146.2 - 176.8) | +3 % |
+| req/s | 352.4 (352.0 - 353.2) | 362.3 (360.3 - 364.3) | +3 % |
+| Respuestas malas (%) | 0 | 0 | sin cambio |
 
-**Lectura:** a carga moderada el cambio sí se nota en **todos** los percentiles: p50 de 147 a 2 ms, **p95 de 464 a 14.5 ms
-(-97 %)**, p99 de 578 a 19 ms, y 48 % más peticiones por segundo (253 a 374; con 150 VU y ~2.3 s de ciclo, 374 req/s es casi
-el tope del modelo cerrado: ya no hay cola). Con 150 VU los umbrales de k6 se cumplen en ambas series (el p95 de "antes"
-estaba a solo 36 ms del límite); con 400 VU la base se satura y el efecto de cola oculta parte de la mejora. **Las dos
-mediciones son verdaderas: el cambio es muy bueno por debajo de la saturación y solo parcial por encima de ella.**
+**Lectura, que es la misma que a 400 VU.** El índice arregla **la mediana y el p90** y **no toca el p95 ni el p99**. El p90
+baja -61 % y el p95 solo -8 %; el p99 incluso sube un poco, dentro del ruido. Es coherente con lo medido a 400 VU y con
+el muestreo de la sección 10: el `COUNT` con búsqueda de texto era **un** cuello, el índice lo quita, y detrás aparece
+**otro** que fija la cola. **El dato estable que más convence es el p90 sin índices: 90.7, 90.9, 91.2 y 91.5 ms en cuatro
+corridas, una banda de 0.8 ms.** Esa es la pinta de una medición en la que se puede confiar.
+
+### Reconfirmación de la serie de 400 VU (12-dic): sí se reproduce
+
+La tabla principal de la sección 9 se remidió con el mismo método (tres pares intercalados, máquina en reposo) y
+**reproduce las cifras originales dentro del rango informado**, así que se mantiene:
+
+| Métrica | Sin índices, media (mín - máx) | Con índices, media (mín - máx) | Cambio | Serie original (5+5 corridas) |
+|---|---|---|---|---|
+| p50 (ms) | 417.8 (410.4 - 422.1) | 19.4 (15.2 - 25.4) | -95 % | 407 → 19.2 |
+| p90 (ms) | 861.4 (852.1 - 870.9) | 620.8 (530.7 - 679.8) | -28 % | 846 → 631 |
+| p95 (ms) | 921.5 (913.0 - 935.9) | 846.1 (813.5 - 878.0) | -8 % | 909 → 823 |
+| p99 (ms) | 1024.1 (1012.7 - 1036.5) | 1012.8 (987.8 - 1032.3) | -1 % | 990 → 1024 |
+| req/s | 455.5 (453.8 - 457.1) | 682.2 (649.7 - 715.5) | +50 % | 461 → 689 |
+
+Dos series independientes, medidas en días y condiciones distintas, que coinciden: **la medición de 400 VU es sólida**.
+Y conviene decir en voz alta por qué se reconfirmó: **no porque se dudara del número, sino porque la serie vecina
+resultó falsa.** Cuando una medición de un lote se cae, se vuelven a pesar las demás.
+
+### La hinchazón de la tabla: la hipótesis que se probó y no alcanzó
+
+La explicación más plausible de la serie retirada era la **hinchazón** (*bloat*): el `COUNT` sin índice **recorre filas**, y las
+tuplas muertas que dejan los `UPDATE` masivos del guion de carga lo castigan, mientras que una búsqueda por índice casi no
+las nota. Se puso a prueba a propósito, sin índices y a 150 VU:
+
+| Estado de la tabla | Tuplas muertas | Talla de la tabla | p50 | p90 | p95 | p99 | req/s |
+|---|---|---|---|---|---|---|---|
+| Recién aspirada (referencia) | 0 | 40 MB | 4.1 | 91.1 | 106.8 | 154.4 | 352 |
+| **Hinchada** (6 `UPDATE` masivos sin `VACUUM`) | **1 199 809** | **242 MB** | 10.4 | 107.4 | **136.6** | 236.3 | 342 |
+| Tras `VACUUM ANALYZE` | 0 | 244 MB | 9.1 | 100.5 | 124.5 | 177.8 | 346 |
+| Tras `VACUUM FULL ANALYZE` | 0 | **37 MB** | — | — | — | — | — |
+
+**Qué enseña, aunque no explique la discrepancia.**
+1. **La hinchazón cuesta de verdad:** con seis veces más tabla, el p50 se multiplica por 2.5 y el p95 sube un 28 %. Pero
+   **no por 4**: la hipótesis queda **refutada como causa** de la serie retirada.
+2. **`VACUUM` no devuelve el espacio al disco.** Después de aspirar, las tuplas muertas son 0 y la tabla sigue pesando
+   244 MB: `VACUUM` marca el espacio como reutilizable **dentro** del archivo. Solo `VACUUM FULL` lo devuelve (37 MB), y
+   **bloquea la tabla entera** mientras la reescribe, así que en producción no se hace a la ligera.
+3. Por eso el p95 tras el `VACUUM` (124.5 ms) **no vuelve** a la referencia (106.8 ms): el archivo sigue grande.
+
+### Lo que no se pudo explicar
+
+La serie de 150 VU retirada daba, en 5 corridas internamente consistentes, p50 147 ms, p95 464 ms y 253 req/s sin índices.
+La remedida da, en 4 corridas igual de consistentes, p50 4.1 ms, p95 107 ms y 352 req/s **con los mismos datos, el mismo
+escenario y el mismo número de usuarios**. Dos mediciones estables que se contradicen: la diferencia es **sistemática**, de
+estado, no ruido. Se descartó la hinchazón (arriba). No se identificó la causa. Las dos candidatas que quedan sin probar son
+el estado de la caché de Postgres y de la VM de Docker en ese momento, y la carga externa de la máquina (durante esa serie
+corrían otros procesos de trabajo pesados, entre ellos una subida de 322 KB a un servicio en la nube) — pero como la serie
+de **400 VU se midió en esa misma ventana y sí reproduce**, la carga externa **no basta** como explicación.
+
+**La regla que queda, y es la lección de la sesión:** una medición que no se reproduce **no es un dato, es una anécdota**.
+Antes de enseñar un número o apoyar una decisión en él, se repite en condiciones controladas, **intercalando** los dos
+lados que se comparan. Las cifras de 400 VU pasaron esa prueba; las de 150 VU de la primera tanda, no, y por eso se van.
 
 ---
 
@@ -1371,10 +1433,12 @@ Resumen: 109 correctas, 0 fallidas
 - **`pg_stat_statements` no se usó** (exige reiniciar Postgres con `shared_preload_libraries`); el muestreo de
   `pg_stat_activity` es una aproximación estadística, y el reparto en porcentajes depende de cuántas conexiones estaban
   activas en cada instante.
-- **Una corrida exploratoria previa** a 150 VU en la primera base (sin índices, **no es parte de ninguna serie**) dio p50 3.8 ms y
-  p95 113 ms; la serie "antes" de 150 VU en la base reconstruida dio p50 147 ms y p95 464 ms con los mismos datos y sin
-  índices. **No se investigó esa diferencia**: puede ser ruido de una máquina compartida (había otros procesos y otros
-  directorios de trabajo activos) o el estado de la base reconstruida; no se puede afirmar cuál.
+- **La discrepancia de la serie de 150 VU SÍ se investigó el 12-dic, y no se resolvió.** La corrida que aquí figuraba como
+  "exploratoria" (p50 3.8 ms, p95 113 ms) resultó ser **la reproducible**: cuatro corridas nuevas con la máquina en reposo
+  dan p50 4.1 ms y p95 107 ms. La serie "antes" de 150 VU (p50 147 ms, p95 464 ms) **se retiró** del documento. Se probó la
+  hipótesis de la hinchazón de la tabla y **se refutó** (explica un 28 % del p95, no un 400 %). La causa sigue sin
+  identificar; la carga externa de la máquina tampoco basta, porque la serie de 400 VU se midió en la misma ventana y sí
+  reproduce. Ver la sección 10 bis.
 - **No se probó un ejecutor de tasa de llegada constante** (modelo abierto), que sería la medición correcta de "peticiones por
   segundo sostenibles" y de la latencia sin el efecto de la cola de un modelo cerrado.
 - **No se midió el siguiente cuello de botella ni se aplicó ningún segundo cambio.** Las causas probables del p95 que no bajó

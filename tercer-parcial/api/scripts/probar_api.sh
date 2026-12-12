@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Prueba de humo de TODOS los endpoints de la API (paso 3: con autenticacion).
+# Prueba de humo de TODOS los endpoints de la API (paso 4: autenticacion, salud
+# profunda, /metrics y limite de tasa del login).
 #
 # Uso:   ./scripts/probar_api.sh            (API en http://localhost:8080)
 #        API=http://localhost:8081 ./scripts/probar_api.sh
 #
 # Es IDEMPOTENTE: se puede correr muchas veces seguidas sobre la misma base.
 #   - No incrusta ids: cada id sale de la cabecera Location de un POST.
+#   - El caso del 429 usa un correo NUEVO en cada corrida: el contador de intentos es
+#     por correo+IP, asi que una corrida no contamina a la siguiente.
 #   - Cada corrida registra dos usuarios NUEVOS (correo con marca de tiempo y numero
 #     aleatorio), asi que parte siempre de cero tareas y los resultados no dependen
 #     de lo que dejaron corridas anteriores.
@@ -68,6 +71,27 @@ CLAVE="clave-de-humo-123"
 
 echo; echo "== Salud =="
 probar "GET /salud" 200 GET /salud
+cuerpo_contiene "/salud trae estado ok" '"estado":"ok"'
+cuerpo_contiene "/salud trae bd ok" '"bd":"ok"'
+probar "GET /salud/vivo (el proceso respira)" 200 GET /salud/vivo
+cuerpo_contiene "/salud/vivo dice vivo" '"estado":"vivo"'
+if tr -d '\r' < "$RESP_HDRS" | grep -qi '^x-request-id: .\+'; then ok "la respuesta trae X-Request-ID"; else mal "falta X-Request-ID"; fi
+# Un id mandado por el cliente se respeta (la trazabilidad depende de esto).
+curl -s -o /dev/null -D "$RESP_HDRS" -H 'X-Request-ID: humo-trazabilidad-1' "${API}/salud/vivo"
+if tr -d '\r' < "$RESP_HDRS" | grep -qi '^x-request-id: humo-trazabilidad-1$'; then ok "X-Request-ID del cliente respetado"; else mal "no se respeto el X-Request-ID del cliente"; fi
+
+echo; echo "== /metrics (abierto solo en desarrollo; con METRICS_TOKEN pide credencial; si no, 404) =="
+codigo_m=$(curl -s -o "$RESP_BODY" -w '%{http_code}' ${METRICS_TOKEN:+-H "Authorization: Bearer $METRICS_TOKEN"} "${API}/metrics")
+case "$codigo_m" in
+  200)
+    ok "GET /metrics (200)"
+    for familia in http_peticiones_total http_duracion_segundos_bucket http_en_vuelo go_goroutines; do
+      cuerpo_contiene "/metrics trae $familia" "$familia"
+    done
+    if grep -q 'ruta="/api/tareas/[0-9]' "$RESP_BODY"; then mal "cardinalidad: hay etiquetas con un id concreto"; else ok "cardinalidad controlada: ninguna etiqueta por id"; fi ;;
+  401|404) ok "GET /metrics no es publico ($codigo_m): defina METRICS_TOKEN en el entorno de este script para leerlo" ;;
+  *) mal "GET /metrics: codigo inesperado $codigo_m" ;;
+esac
 
 echo; echo "== Registro =="
 probar "POST /api/auth/registro usuario A" 201 POST /api/auth/registro "{\"nombre\":\"Humo A\",\"correo\":\"${CORREO_A}\",\"contrasena\":\"${CLAVE}\"}"
@@ -183,6 +207,25 @@ if [ "$codigo_demo" = "200" ]; then
 else
   echo "- (omitido) demo@ung.mx no existe: la base no se inicializo con semilla.sql"
 fi
+
+echo; echo "== Limite de tasa del login (429 al sexto intento fallido, con Retry-After) =="
+CORREO_L="limite-${MARCA}@ung.mx"   # correo nuevo: el contador de esta corrida parte de cero
+for n in 1 2 3 4 5; do
+  probar "login fallido $n/5" 401 POST /api/auth/login "{\"correo\":\"${CORREO_L}\",\"contrasena\":\"mala-${n}\"}"
+done
+probar "login fallido 6 -> bloqueado" 429 POST /api/auth/login "{\"correo\":\"${CORREO_L}\",\"contrasena\":\"mala-6\"}"
+RETRY=$(tr -d '\r' < "$RESP_HDRS" | grep -i '^retry-after:' | sed -E 's/^[^:]+: *//')
+if printf '%s' "$RETRY" | grep -Eq '^[0-9]+$' && [ "$RETRY" -ge 1 ]; then ok "el 429 trae Retry-After en segundos enteros ($RETRY)"; else mal "Retry-After ausente o no numerico: '$RETRY'"; fi
+cuerpo_contiene "el 429 explica el motivo" '"codigo":"demasiados_intentos"'
+probar "login 7 sigue bloqueado" 429 POST /api/auth/login "{\"correo\":\"${CORREO_L}\",\"contrasena\":\"mala-7\"}"
+# El CORS debe EXPONER Retry-After en la respuesta real, o JavaScript no la lee.
+expuestas=$(curl -s -D - -o /dev/null -X POST -H "Origin: http://localhost:5173" -H "Content-Type: application/json" \
+  -d "{\"correo\":\"${CORREO_L}\",\"contrasena\":\"x\"}" "${API}/api/auth/login" | tr -d '\r' | grep -i '^access-control-expose-headers:')
+if printf '%s' "$expuestas" | grep -qi 'retry-after'; then ok "Access-Control-Expose-Headers contiene Retry-After en el 429"; else mal "Retry-After no esta expuesto por CORS: '$expuestas'"; fi
+# Un correo distinto no queda bloqueado por los fallos de otro.
+probar "otro correo no esta bloqueado" 401 POST /api/auth/login "{\"correo\":\"otro-${MARCA}@ung.mx\",\"contrasena\":\"mala\"}"
+# Un login correcto limpia el contador de ese correo.
+probar "login correcto de A (limpia su contador)" 200 POST /api/auth/login "{\"correo\":\"${CORREO_A}\",\"contrasena\":\"${CLAVE}\"}"
 
 echo; echo "== CORS =="
 opt_code=$(curl -s -o "$RESP_BODY" -w '%{http_code}' -X OPTIONS \

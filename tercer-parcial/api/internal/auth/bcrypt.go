@@ -13,10 +13,19 @@ type Bcrypt struct {
 	coste int
 }
 
-// NuevoBcrypt crea el hasher. Con coste 0 usa el coste por defecto de la libreria
-// (bcrypt.DefaultCost = 10), que es lo que debe usarse en produccion. Las pruebas
-// inyectan bcrypt.MinCost para no esperar; la decision viene por parametro, el
-// codigo nunca "adivina" que esta corriendo bajo prueba.
+// NuevoBcrypt crea el hasher con el coste indicado. El coste es un exponente: cada
+// +1 DUPLICA el trabajo (coste 12 tarda cuatro veces lo que el 10).
+//
+// Con coste 0 se usa bcrypt.DefaultCost, que vale 10: es el valor por omision de
+// Go, fijado hace muchos anos, NO una recomendacion para produccion. La
+// recomendacion actual es 12 o mas, y la API lo pide asi (BCRYPT_COSTO, por
+// omision 12; ver internal/config). El coste correcto se ELIGE MIDIENDO: el mas alto
+// que tu servidor aguante sin que el login se sienta lento (ver la tabla de
+// VERIFICACION_PASO4.md). Un hash guarda su propio coste, asi que subirlo no
+// invalida las cuentas existentes: solo los hashes nuevos usan el coste nuevo.
+//
+// Las pruebas inyectan bcrypt.MinCost para no esperar; la decision viene por
+// parametro, el codigo nunca "adivina" que esta corriendo bajo prueba.
 func NuevoBcrypt(coste int) *Bcrypt {
 	if coste == 0 {
 		coste = bcrypt.DefaultCost

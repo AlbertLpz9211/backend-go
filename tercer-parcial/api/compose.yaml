@@ -57,6 +57,25 @@ services:
       # Sin REDIS_URL la API corre sin caché.
       REDIS_URL: redis://redis:6379/0
       RESUMEN_TTL: 60s
+      # --- Paso 4 ---
+      # ENTORNO=desarrollo abre /metrics sin token; LOG_FORMATO=json deja ver en el
+      # laboratorio el MISMO log JSON que veria produccion.
+      ENTORNO: ${ENTORNO:-desarrollo}
+      LOG_FORMATO: json
+      LOG_NIVEL: ${LOG_NIVEL:-info}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+      LOGIN_INTENTOS_MAX: ${LOGIN_INTENTOS_MAX:-5}
+      LOGIN_VENTANA: ${LOGIN_VENTANA:-15m}
+      SALUD_TIMEOUT: 2s
+      BCRYPT_COSTO: ${BCRYPT_COSTO:-12}
+    # "Vivo" (no "listo"): el healthcheck usa /salud/vivo para que una base lenta no
+    # marque la API como no saludable. wget viene en la imagen alpine (no hay curl).
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/salud/vivo"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
     # Puerto FIJO 8080: el cliente web espera la API ahi. Un puerto fijo impide
     # "--scale api=2" (dos contenedores no pueden ocupar el mismo puerto del
     # anfitrion); para escalar se usa el archivo compose.escalado.yaml.

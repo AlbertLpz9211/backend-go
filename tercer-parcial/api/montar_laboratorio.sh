@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Monta el laboratorio de la sesión 21 (paso 3 de la API de Tareas: autenticación
-# JWT, aislamiento por usuario y resumen con caché Redis) y lo verifica.
+# Monta el laboratorio de la sesión 22 (paso 4 de la API de Tareas: registro
+# estructurado, métricas, salud profunda y límite de tasa, sobre la autenticación JWT,
+# el aislamiento por usuario y el resumen con caché Redis del paso 3) y lo verifica.
 # Uso:  ./montar_laboratorio.sh          (macOS, Linux o Git Bash en Windows)
 #
 # Qué hace, en orden:
@@ -13,7 +14,9 @@
 #   4. crea la base "pruebas" y corre TODAS las pruebas de Go con
 #      DATABASE_URL_PRUEBAS (SQL real) y REDIS_URL_PRUEBAS (Redis real);
 #      si alguna se SALTA, el script falla (un "ok" con pruebas saltadas engaña)
-#   5. corre la prueba de humo de los endpoints
+#   5. corre la prueba de humo de los endpoints (incluye el 429 del login y /metrics)
+#   6. comprueba el log: JSON, una línea por petición con la ruta por PATRÓN, el
+#      X-Request-ID del cliente y NINGÚN secreto
 #
 # Deja corriendo: api (8080), db (5432) y redis (6379). Para apagar y borrar datos:
 #   docker compose down -v
@@ -97,8 +100,33 @@ echo "== 6. Prueba de humo de los endpoints =="
 ./scripts/probar_api.sh
 
 echo
+echo "== 7. Observabilidad: el log de la API =="
+# Una petición con id propio a una tarea que no existe: debe quedar UNA línea con ese
+# id y con la ruta por patrón (nunca la ruta concreta).
+curl -s -o /dev/null -H "Authorization: Bearer $token" -H 'X-Request-ID: prueba-de-clase-123' \
+  http://localhost:8080/api/tareas/99999
+sleep 1
+registro=$(docker compose logs --no-log-prefix api 2>&1)
+linea=$(printf '%s\n' "$registro" | grep 'prueba-de-clase-123' | grep '"msg":"peticion"' || true)
+[ -n "$linea" ] || { rojo "No aparece en el log la petición con X-Request-ID prueba-de-clase-123"; exit 1; }
+echo "  $linea"
+printf '%s' "$linea" | grep -q '"ruta":"/api/tareas/{id}"' || { rojo "La ruta del log no va por patrón"; exit 1; }
+printf '%s' "$linea" | grep -q '"estado":404' || { rojo "Se esperaba estado 404 en la línea"; exit 1; }
+if printf '%s\n' "$registro" | grep -q '/api/tareas/99999'; then rojo "La ruta concreta /api/tareas/99999 se coló al log"; exit 1; fi
+# Nada sensible en NINGUNA línea del log.
+if printf '%s\n' "$registro" | grep -i -E 'contrasena"?:|password|\$2[aby]\$|Bearer [A-Za-z0-9_-]{20,}' | grep -v 'REDACTADO' | grep -q .; then
+  rojo "Hay datos sensibles en el log"; exit 1
+fi
+echo "  log verificado: JSON, patrón de ruta, X-Request-ID respetado, sin secretos"
+# /salud/vivo y /metrics (este último solo si está abierto: ENTORNO=desarrollo sin METRICS_TOKEN).
+[ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/salud/vivo)" = "200" ] || { rojo "/salud/vivo no dio 200"; exit 1; }
+cardinalidad=$(curl -s http://localhost:8080/metrics | grep -c 'ruta="/api/tareas/[0-9]' || true)
+[ "$cardinalidad" = "0" ] || { rojo "Cardinalidad: $cardinalidad etiquetas con id concreto en /metrics"; exit 1; }
+echo "  /salud/vivo 200; /metrics sin etiquetas por id (cardinalidad 0)"
+
+echo
 verde "Laboratorio montado y verificado."
-echo "  API      http://localhost:8080/salud"
+echo "  API      http://localhost:8080/salud   (vivo: /salud/vivo, métricas: /metrics)"
 echo "  Usuarios demo@ung.mx / demo1234   y   otro@ung.mx / otro1234"
 echo "  Cliente  docker compose --profile cliente up -d   →  http://localhost:5173"
 echo "  Apagar   docker compose down -v"

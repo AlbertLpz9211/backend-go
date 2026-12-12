@@ -9,6 +9,7 @@ Código de las demostraciones de clase. Cada sesión vive en su propia carpeta
 | --- | --- | --- | --- |
 | 2 | 22 sep | 1.2 Go frente a Node.js, Python y Java. Gorutinas y canales | [`demos-sesion2/`](demos-sesion2/) |
 | 4 | 29 sep | 2.1 REST y `net/http`. La API en Kubernetes (kind) | [`demos-sesion4/`](demos-sesion4/) |
+| 11 | 27 oct | 3.2 CRUD completo de la biblioteca con Go + PostgreSQL en Docker Compose | [`demos-sesion11/`](demos-sesion11/) |
 
 ## Requisitos
 

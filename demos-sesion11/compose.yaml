@@ -1,0 +1,50 @@
+# =============================================================================
+# Laboratorio de la sesión 11 · Biblioteca (CRUD con Go + PostgreSQL)
+# =============================================================================
+# Dos contenedores que se hablan por una red privada que Compose crea solo:
+#
+#   tu navegador / curl ──► localhost:8080 ──► [api]  Go ──► db:5432 ──► [db] PostgreSQL
+#                                                                         ▲
+#   tu psql / DBeaver ───────────────► localhost:5432 ─────────────────────┘
+#
+# Dentro de la red, cada servicio se llama por su NOMBRE: la API no usa
+# "localhost" para llegar a la base, usa "db".
+#
+# Uso:
+#   docker compose up -d        levantar todo en segundo plano
+#   docker compose logs -f api  ver los registros de la API
+#   docker compose down         apagar (los datos se conservan en el volumen)
+#   docker compose down -v      apagar y BORRAR datos (vuelve a correr la semilla)
+# =============================================================================
+
+services:
+  db:
+    build: ./db
+
+  api:
+    image: golang:1.26-alpine
+    container_name: biblioteca-api
+    working_dir: /app
+    # Compila y luego "exec" REEMPLAZA al shell por la API: así la API es el
+    # proceso 1 del contenedor y recibe la señal de "docker stop" para apagarse
+    # en orden. (Con "go run" la señal no le llega al programa.)
+    # Al cambiar código: docker compose restart api
+    command: ["sh", "-c", "go build -o /tmp/api ./cmd/api && exec /tmp/api"]
+    environment:
+      # Configuración por variables de entorno (factor III de "12-factor app").
+      DATABASE_URL: postgres://biblioteca:biblioteca@db:5432/biblioteca?sslmode=disable
+      PUERTO: "8080"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./:/app                     # tu código, en vivo, dentro del contenedor
+      - gomod:/go/pkg/mod           # caché de dependencias: no se descargan cada vez
+      - gobuild:/root/.cache/go-build
+    depends_on:
+      db:
+        condition: service_healthy  # espera al healthcheck, no solo a que "exista"
+
+volumes:
+  pgdata:
+  gomod:
+  gobuild:

@@ -1,0 +1,5 @@
+ tabla | indices 
+-------+---------
+ 41 MB | 23 MB
+(1 row)
+

@@ -1,0 +1,10 @@
+count 9.929 ms
+count 9.834 ms
+count 10.699 ms
+count 10.179 ms
+count 9.843 ms
+listado 1.562 ms
+listado 1.463 ms
+listado 1.466 ms
+listado 1.510 ms
+listado 1.504 ms

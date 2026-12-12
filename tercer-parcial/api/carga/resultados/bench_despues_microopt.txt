@@ -1,0 +1,36 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/repository
+cpu: Apple M1 Pro
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3379687	       343.1 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3487597	       342.3 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3492206	       343.9 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3467763	       352.8 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3527636	       342.9 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3488072	       348.6 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3527019	       343.5 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3498927	       342.3 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3516667	       343.9 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3488558	       342.9 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2617707	       422.5 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2851134	       431.8 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2828894	       426.2 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2824350	       424.3 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2819762	       424.3 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2827178	       429.9 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2673260	       425.8 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2837487	       429.0 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2824686	       428.2 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2832613	       428.9 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	 1000000	      1027 ns/op	    2033 B/op	      19 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	 1000000	      1031 ns/op	    2033 B/op	      19 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	 1000000	      1031 ns/op	    2033 B/op	      19 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	 1000000	      1063 ns/op	    2033 B/op	      19 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	 1000000	      1029 ns/op	    2033 B/op	      19 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	 1000000	      1034 ns/op	    2033 B/op	      19 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	 1000000	      1030 ns/op	    2033 B/op	      19 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	 1000000	      1031 ns/op	    2033 B/op	      19 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	 1000000	      1030 ns/op	    2033 B/op	      19 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	 1000000	      1022 ns/op	    2033 B/op	      19 allocs/op
+PASS
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/repository	42.603s

@@ -1,0 +1,48 @@
+BEGIN
+DROP INDEX
+DROP INDEX
+=== COUNT del total (con texto) ===
+                                                                                                                                 QUERY PLAN                                                                                                                                  
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=5528.45..5528.46 rows=1 width=8) (actual time=90.633..90.634 rows=1 loops=1)
+   Buffers: shared hit=954
+   ->  Bitmap Heap Scan on tareas  (cost=231.43..5528.44 rows=2 width=0) (actual time=1.381..90.562 rows=1000 loops=1)
+         Recheck Cond: (usuario_id = 14)
+         Filter: ((translate(lower(titulo), 'áàäâãéèëêíìïîóòöôõúùüûñç'::text, 'aaaaaeeeeiiiiooooouuuunc'::text) ~~ '%presentacion%'::text) OR (translate(lower(descripcion), 'áàäâãéèëêíìïîóòöôõúùüûñç'::text, 'aaaaaeeeeiiiiooooouuuunc'::text) ~~ '%presentacion%'::text))
+         Rows Removed by Filter: 9000
+         Heap Blocks: exact=910
+         Buffers: shared hit=954
+         ->  Bitmap Index Scan on idx_tareas_usuario_creada  (cost=0.00..231.43 rows=10001 width=0) (actual time=1.193..1.193 rows=10000 loops=1)
+               Index Cond: (usuario_id = 14)
+               Buffers: shared hit=44
+ Planning:
+   Buffers: shared hit=160
+ Planning Time: 1.245 ms
+ Execution Time: 90.713 ms
+(15 rows)
+
+=== LISTADO (con texto, pagina 1, -creada) ===
+                                                                                                                                    QUERY PLAN                                                                                                                                     
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=5528.45..5528.46 rows=2 width=151) (actual time=83.802..83.805 rows=20 loops=1)
+   Buffers: shared hit=957
+   ->  Sort  (cost=5528.45..5528.46 rows=2 width=151) (actual time=83.801..83.802 rows=20 loops=1)
+         Sort Key: creada DESC, id DESC
+         Sort Method: top-N heapsort  Memory: 35kB
+         Buffers: shared hit=957
+         ->  Bitmap Heap Scan on tareas  (cost=231.43..5528.44 rows=2 width=151) (actual time=0.435..83.530 rows=1000 loops=1)
+               Recheck Cond: (usuario_id = 14)
+               Filter: ((translate(lower(titulo), 'áàäâãéèëêíìïîóòöôõúùüûñç'::text, 'aaaaaeeeeiiiiooooouuuunc'::text) ~~ '%presentacion%'::text) OR (translate(lower(descripcion), 'áàäâãéèëêíìïîóòöôõúùüûñç'::text, 'aaaaaeeeeiiiiooooouuuunc'::text) ~~ '%presentacion%'::text))
+               Rows Removed by Filter: 9000
+               Heap Blocks: exact=910
+               Buffers: shared hit=951
+               ->  Bitmap Index Scan on idx_tareas_usuario_creada  (cost=0.00..231.43 rows=10001 width=0) (actual time=0.341..0.341 rows=10000 loops=1)
+                     Index Cond: (usuario_id = 14)
+                     Buffers: shared hit=41
+ Planning:
+   Buffers: shared hit=73
+ Planning Time: 0.384 ms
+ Execution Time: 83.856 ms
+(19 rows)
+
+ROLLBACK

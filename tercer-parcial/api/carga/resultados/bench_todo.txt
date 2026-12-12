@@ -1,0 +1,160 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/repository
+cpu: Apple M1 Pro
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3368031	       348.1 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3511208	       345.3 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3462775	       344.7 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3423082	       345.9 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3440313	       343.2 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3495025	       351.0 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3506930	       349.2 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3307891	       344.1 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3356366	       344.1 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/sin_filtros-10         	 3473756	       344.6 ns/op	     400 B/op	       9 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2789752	       426.9 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2825056	       424.7 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2646532	       426.5 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2827978	       433.4 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2804432	       426.7 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2817388	       435.9 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2824756	       428.8 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2838110	       424.4 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2647390	       427.4 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/estado_orden_pagina-10 	 2808218	       431.7 ns/op	     608 B/op	      12 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	  621850	      1912 ns/op	    8798 B/op	      26 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	  650025	      1906 ns/op	    8798 B/op	      26 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	  629503	      1897 ns/op	    8798 B/op	      26 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	  629331	      1919 ns/op	    8798 B/op	      26 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	  619992	      1910 ns/op	    8798 B/op	      26 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	  619863	      2004 ns/op	    8798 B/op	      26 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	  618121	      1916 ns/op	    8798 B/op	      26 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	  659259	      1950 ns/op	    8798 B/op	      26 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	  638840	      1919 ns/op	    8798 B/op	      26 allocs/op
+BenchmarkConstruirConsultasListado/con_texto_acentuado-10 	  652720	      1910 ns/op	    8798 B/op	      26 allocs/op
+BenchmarkResumenPostgres/una_consulta_FILTER-10           	     993	   1231614 ns/op	     597 B/op	       7 allocs/op
+BenchmarkResumenPostgres/una_consulta_FILTER-10           	     991	   1217927 ns/op	     598 B/op	       7 allocs/op
+BenchmarkResumenPostgres/una_consulta_FILTER-10           	     981	   1208181 ns/op	     598 B/op	       7 allocs/op
+BenchmarkResumenPostgres/una_consulta_FILTER-10           	    1002	   1243007 ns/op	     597 B/op	       7 allocs/op
+BenchmarkResumenPostgres/una_consulta_FILTER-10           	     993	   1222552 ns/op	     597 B/op	       7 allocs/op
+BenchmarkResumenPostgres/una_consulta_FILTER-10           	     928	   1220051 ns/op	     599 B/op	       7 allocs/op
+BenchmarkResumenPostgres/una_consulta_FILTER-10           	     981	   1206391 ns/op	     590 B/op	       7 allocs/op
+BenchmarkResumenPostgres/una_consulta_FILTER-10           	     987	   1210949 ns/op	     598 B/op	       7 allocs/op
+BenchmarkResumenPostgres/una_consulta_FILTER-10           	     994	   1203977 ns/op	     595 B/op	       7 allocs/op
+BenchmarkResumenPostgres/una_consulta_FILTER-10           	    1003	   1194340 ns/op	     597 B/op	       7 allocs/op
+BenchmarkResumenPostgres/cuatro_COUNT-10                  	     376	   3251519 ns/op	    1717 B/op	      25 allocs/op
+BenchmarkResumenPostgres/cuatro_COUNT-10                  	     372	   3189306 ns/op	    1719 B/op	      25 allocs/op
+BenchmarkResumenPostgres/cuatro_COUNT-10                  	     351	   3329750 ns/op	    1712 B/op	      25 allocs/op
+BenchmarkResumenPostgres/cuatro_COUNT-10                  	     367	   3214968 ns/op	    1702 B/op	      25 allocs/op
+BenchmarkResumenPostgres/cuatro_COUNT-10                  	     378	   3211126 ns/op	    1709 B/op	      25 allocs/op
+BenchmarkResumenPostgres/cuatro_COUNT-10                  	     370	   3332098 ns/op	    1721 B/op	      25 allocs/op
+BenchmarkResumenPostgres/cuatro_COUNT-10                  	     375	   3199626 ns/op	    1717 B/op	      25 allocs/op
+BenchmarkResumenPostgres/cuatro_COUNT-10                  	     375	   3318718 ns/op	    1717 B/op	      25 allocs/op
+BenchmarkResumenPostgres/cuatro_COUNT-10                  	     340	   3434965 ns/op	    1720 B/op	      25 allocs/op
+BenchmarkResumenPostgres/cuatro_COUNT-10                  	     361	   3219976 ns/op	    1706 B/op	      25 allocs/op
+PASS
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/repository	73.428s
+goos: darwin
+goarch: arm64
+pkg: github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/httpapi
+cpu: Apple M1 Pro
+BenchmarkResponderJSON/tareas_1-10      	 1486254	       801.2 ns/op	     481 B/op	       6 allocs/op
+BenchmarkResponderJSON/tareas_1-10      	 1504124	       806.6 ns/op	     481 B/op	       6 allocs/op
+BenchmarkResponderJSON/tareas_1-10      	 1499124	       819.5 ns/op	     481 B/op	       6 allocs/op
+BenchmarkResponderJSON/tareas_1-10      	 1500422	       809.9 ns/op	     481 B/op	       6 allocs/op
+BenchmarkResponderJSON/tareas_1-10      	 1500955	       801.9 ns/op	     481 B/op	       6 allocs/op
+BenchmarkResponderJSON/tareas_1-10      	 1489623	       806.9 ns/op	     481 B/op	       6 allocs/op
+BenchmarkResponderJSON/tareas_1-10      	 1505682	       804.6 ns/op	     481 B/op	       6 allocs/op
+BenchmarkResponderJSON/tareas_1-10      	 1499506	       815.9 ns/op	     481 B/op	       6 allocs/op
+BenchmarkResponderJSON/tareas_1-10      	 1487408	       807.9 ns/op	     481 B/op	       6 allocs/op
+BenchmarkResponderJSON/tareas_1-10      	 1500980	       801.6 ns/op	     481 B/op	       6 allocs/op
+BenchmarkResponderJSON/tareas_20-10     	  101094	     11976 ns/op	    7371 B/op	      44 allocs/op
+BenchmarkResponderJSON/tareas_20-10     	   99740	     12023 ns/op	    7371 B/op	      44 allocs/op
+BenchmarkResponderJSON/tareas_20-10     	   99140	     12059 ns/op	    7370 B/op	      44 allocs/op
+BenchmarkResponderJSON/tareas_20-10     	  100322	     12244 ns/op	    7370 B/op	      44 allocs/op
+BenchmarkResponderJSON/tareas_20-10     	  100152	     11955 ns/op	    7370 B/op	      44 allocs/op
+BenchmarkResponderJSON/tareas_20-10     	   98535	     12230 ns/op	    7370 B/op	      44 allocs/op
+BenchmarkResponderJSON/tareas_20-10     	   97708	     12031 ns/op	    7370 B/op	      44 allocs/op
+BenchmarkResponderJSON/tareas_20-10     	   98654	     11952 ns/op	    7371 B/op	      44 allocs/op
+BenchmarkResponderJSON/tareas_20-10     	  100032	     12042 ns/op	    7372 B/op	      44 allocs/op
+BenchmarkResponderJSON/tareas_20-10     	  100393	     12086 ns/op	    7371 B/op	      44 allocs/op
+BenchmarkResponderJSON/tareas_100-10    	   20566	     58790 ns/op	   37078 B/op	     204 allocs/op
+BenchmarkResponderJSON/tareas_100-10    	   20342	     58206 ns/op	   37059 B/op	     204 allocs/op
+BenchmarkResponderJSON/tareas_100-10    	   20416	     58494 ns/op	   37033 B/op	     204 allocs/op
+BenchmarkResponderJSON/tareas_100-10    	   20703	     58077 ns/op	   37039 B/op	     204 allocs/op
+BenchmarkResponderJSON/tareas_100-10    	   20677	     58261 ns/op	   37026 B/op	     204 allocs/op
+BenchmarkResponderJSON/tareas_100-10    	   20684	     58231 ns/op	   37020 B/op	     204 allocs/op
+BenchmarkResponderJSON/tareas_100-10    	   20671	     59280 ns/op	   37036 B/op	     204 allocs/op
+BenchmarkResponderJSON/tareas_100-10    	   20700	     59367 ns/op	   37042 B/op	     204 allocs/op
+BenchmarkResponderJSON/tareas_100-10    	   20575	     58184 ns/op	   37055 B/op	     204 allocs/op
+BenchmarkResponderJSON/tareas_100-10    	   20636	     58022 ns/op	   37029 B/op	     204 allocs/op
+BenchmarkMiddlewareObservabilidad/base_sin_middleware-10         	 4582257	       262.4 ns/op	     704 B/op	       4 allocs/op
+BenchmarkMiddlewareObservabilidad/base_sin_middleware-10         	 4611730	       262.8 ns/op	     704 B/op	       4 allocs/op
+BenchmarkMiddlewareObservabilidad/base_sin_middleware-10         	 4630750	       270.6 ns/op	     704 B/op	       4 allocs/op
+BenchmarkMiddlewareObservabilidad/base_sin_middleware-10         	 4583833	       264.2 ns/op	     704 B/op	       4 allocs/op
+BenchmarkMiddlewareObservabilidad/base_sin_middleware-10         	 4537615	       262.4 ns/op	     704 B/op	       4 allocs/op
+BenchmarkMiddlewareObservabilidad/base_sin_middleware-10         	 4602562	       261.2 ns/op	     704 B/op	       4 allocs/op
+BenchmarkMiddlewareObservabilidad/base_sin_middleware-10         	 4617109	       259.3 ns/op	     704 B/op	       4 allocs/op
+BenchmarkMiddlewareObservabilidad/base_sin_middleware-10         	 4603236	       261.9 ns/op	     704 B/op	       4 allocs/op
+BenchmarkMiddlewareObservabilidad/base_sin_middleware-10         	 4554514	       263.8 ns/op	     704 B/op	       4 allocs/op
+BenchmarkMiddlewareObservabilidad/base_sin_middleware-10         	 4634791	       270.2 ns/op	     704 B/op	       4 allocs/op
+BenchmarkMiddlewareObservabilidad/con_observabilidad-10          	  235023	      5027 ns/op	    2523 B/op	      68 allocs/op
+BenchmarkMiddlewareObservabilidad/con_observabilidad-10          	  236828	      5083 ns/op	    2522 B/op	      68 allocs/op
+BenchmarkMiddlewareObservabilidad/con_observabilidad-10          	  230742	      5062 ns/op	    2521 B/op	      68 allocs/op
+BenchmarkMiddlewareObservabilidad/con_observabilidad-10          	  240849	      5039 ns/op	    2519 B/op	      68 allocs/op
+BenchmarkMiddlewareObservabilidad/con_observabilidad-10          	  238879	      5062 ns/op	    2518 B/op	      68 allocs/op
+BenchmarkMiddlewareObservabilidad/con_observabilidad-10          	  240789	      5061 ns/op	    2522 B/op	      68 allocs/op
+BenchmarkMiddlewareObservabilidad/con_observabilidad-10          	  236914	      5024 ns/op	    2518 B/op	      68 allocs/op
+BenchmarkMiddlewareObservabilidad/con_observabilidad-10          	  230788	      5140 ns/op	    2519 B/op	      68 allocs/op
+BenchmarkMiddlewareObservabilidad/con_observabilidad-10          	  237680	      5047 ns/op	    2522 B/op	      68 allocs/op
+BenchmarkMiddlewareObservabilidad/con_observabilidad-10          	  239608	      5141 ns/op	    2522 B/op	      68 allocs/op
+BenchmarkCostoObservarSin-10                                     	  741651	      1502 ns/op	    2241 B/op	      21 allocs/op
+BenchmarkCostoObservarSin-10                                     	  804702	      1501 ns/op	    2241 B/op	      21 allocs/op
+BenchmarkCostoObservarSin-10                                     	  807538	      1488 ns/op	    2241 B/op	      21 allocs/op
+BenchmarkCostoObservarSin-10                                     	  798331	      1504 ns/op	    2241 B/op	      21 allocs/op
+BenchmarkCostoObservarSin-10                                     	  739298	      1507 ns/op	    2241 B/op	      21 allocs/op
+BenchmarkCostoObservarSin-10                                     	  780199	      1550 ns/op	    2241 B/op	      21 allocs/op
+BenchmarkCostoObservarSin-10                                     	  781431	      1498 ns/op	    2241 B/op	      21 allocs/op
+BenchmarkCostoObservarSin-10                                     	  802809	      1522 ns/op	    2241 B/op	      21 allocs/op
+BenchmarkCostoObservarSin-10                                     	  811328	      1502 ns/op	    2241 B/op	      21 allocs/op
+BenchmarkCostoObservarSin-10                                     	  783291	      1497 ns/op	    2241 B/op	      21 allocs/op
+BenchmarkCostoObservarCon-10                                     	  215524	      5512 ns/op	    3648 B/op	      78 allocs/op
+BenchmarkCostoObservarCon-10                                     	  217722	      5585 ns/op	    3647 B/op	      78 allocs/op
+BenchmarkCostoObservarCon-10                                     	  218439	      5533 ns/op	    3649 B/op	      78 allocs/op
+BenchmarkCostoObservarCon-10                                     	  209322	      5637 ns/op	    3645 B/op	      78 allocs/op
+BenchmarkCostoObservarCon-10                                     	  218305	      5581 ns/op	    3649 B/op	      78 allocs/op
+BenchmarkCostoObservarCon-10                                     	  218540	      5582 ns/op	    3646 B/op	      78 allocs/op
+BenchmarkCostoObservarCon-10                                     	  216589	      5547 ns/op	    3644 B/op	      78 allocs/op
+BenchmarkCostoObservarCon-10                                     	  218263	      5489 ns/op	    3643 B/op	      78 allocs/op
+BenchmarkCostoObservarCon-10                                     	  221612	      5505 ns/op	    3648 B/op	      78 allocs/op
+BenchmarkCostoObservarCon-10                                     	  216536	      5525 ns/op	    3642 B/op	      78 allocs/op
+PASS
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/httpapi	103.980s
+PASS
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/service	0.589s
+goos: darwin
+goarch: arm64
+pkg: github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/service
+cpu: Apple M1 Pro
+BenchmarkResumenServicio/acierto_de_cache-10         	84941866	        13.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResumenServicio/acierto_de_cache-10         	84262266	        14.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResumenServicio/acierto_de_cache-10         	86062376	        13.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResumenServicio/acierto_de_cache-10         	88087669	        13.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResumenServicio/acierto_de_cache-10         	83305852	        13.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResumenServicio/acierto_de_cache-10         	87187650	        13.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResumenServicio/acierto_de_cache-10         	85945779	        13.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResumenServicio/acierto_de_cache-10         	87129890	        13.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResumenServicio/acierto_de_cache-10         	83224003	        13.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResumenServicio/acierto_de_cache-10         	87640549	        13.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResumenServicio/fallo_de_cache_va_a_la_base-10         	14214976	        72.43 ns/op	      43 B/op	       0 allocs/op
+BenchmarkResumenServicio/fallo_de_cache_va_a_la_base-10         	16908909	        72.36 ns/op	      45 B/op	       0 allocs/op
+BenchmarkResumenServicio/fallo_de_cache_va_a_la_base-10         	17185790	        70.90 ns/op	      44 B/op	       0 allocs/op
+BenchmarkResumenServicio/fallo_de_cache_va_a_la_base-10         	17246097	        69.56 ns/op	      44 B/op	       0 allocs/op
+BenchmarkResumenServicio/fallo_de_cache_va_a_la_base-10         	17341113	        69.95 ns/op	      44 B/op	       0 allocs/op
+BenchmarkResumenServicio/fallo_de_cache_va_a_la_base-10         	17146918	        70.82 ns/op	      44 B/op	       0 allocs/op
+BenchmarkResumenServicio/fallo_de_cache_va_a_la_base-10         	16912275	        69.53 ns/op	      45 B/op	       0 allocs/op
+BenchmarkResumenServicio/fallo_de_cache_va_a_la_base-10         	17335633	        69.83 ns/op	      44 B/op	       0 allocs/op
+BenchmarkResumenServicio/fallo_de_cache_va_a_la_base-10         	16904582	        69.57 ns/op	      45 B/op	       0 allocs/op
+BenchmarkResumenServicio/fallo_de_cache_va_a_la_base-10         	17369016	        69.75 ns/op	      44 B/op	       0 allocs/op
+PASS
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/service	25.731s

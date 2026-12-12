@@ -1,0 +1,139 @@
+Timing is off.
+=== A. COUNT sin filtros (usuario 14) ===
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=5405.93..5405.94 rows=1 width=8) (actual time=3.035..3.036 rows=1 loops=1)
+   Buffers: shared hit=954
+   ->  Bitmap Heap Scan on tareas  (cost=233.93..5380.93 rows=10001 width=0) (actual time=0.497..2.577 rows=10000 loops=1)
+         Recheck Cond: (usuario_id = 14)
+         Heap Blocks: exact=910
+         Buffers: shared hit=954
+         ->  Bitmap Index Scan on idx_tareas_usuario_creada  (cost=0.00..231.43 rows=10001 width=0) (actual time=0.426..0.426 rows=10000 loops=1)
+               Index Cond: (usuario_id = 14)
+               Buffers: shared hit=44
+ Planning:
+   Buffers: shared hit=202
+ Planning Time: 0.556 ms
+ Execution Time: 3.074 ms
+(13 rows)
+
+=== B. COUNT con estado=pendiente ===
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=5394.12..5394.13 rows=1 width=8) (actual time=1.634..1.638 rows=1 loops=1)
+   Buffers: shared hit=951
+   ->  Bitmap Heap Scan on tareas  (cost=232.85..5379.85 rows=5706 width=0) (actual time=0.319..1.348 rows=5754 loops=1)
+         Recheck Cond: (usuario_id = 14)
+         Filter: (NOT completada)
+         Rows Removed by Filter: 4246
+         Heap Blocks: exact=910
+         Buffers: shared hit=951
+         ->  Bitmap Index Scan on idx_tareas_usuario_creada  (cost=0.00..231.43 rows=10001 width=0) (actual time=0.260..0.260 rows=10000 loops=1)
+               Index Cond: (usuario_id = 14)
+               Buffers: shared hit=41
+ Planning:
+   Buffers: shared hit=9
+ Planning Time: 0.065 ms
+ Execution Time: 1.661 ms
+(15 rows)
+
+=== C. LISTADO sin filtros, orden -creada, pagina 1 ===
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=2.21..25.69 rows=20 width=151) (actual time=0.048..0.051 rows=20 loops=1)
+   Buffers: shared hit=26
+   ->  Incremental Sort  (cost=2.21..11746.93 rows=10001 width=151) (actual time=0.048..0.049 rows=20 loops=1)
+         Sort Key: creada DESC, id DESC
+         Presorted Key: creada
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 30kB  Peak Memory: 30kB
+         Buffers: shared hit=26
+         ->  Index Scan using idx_tareas_usuario_creada on tareas  (cost=0.42..11422.01 rows=10001 width=151) (actual time=0.006..0.012 rows=21 loops=1)
+               Index Cond: (usuario_id = 14)
+               Buffers: shared hit=17
+ Planning:
+   Buffers: shared hit=70
+ Planning Time: 0.149 ms
+ Execution Time: 0.070 ms
+(14 rows)
+
+=== D. LISTADO pendiente, orden -prioridad, pagina 30 ===
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=5701.66..5701.71 rows=20 width=155) (actual time=3.140..3.142 rows=20 loops=1)
+   Buffers: shared hit=954
+   ->  Sort  (cost=5700.21..5714.48 rows=5706 width=155) (actual time=3.098..3.125 rows=600 loops=1)
+         Sort Key: (CASE prioridad WHEN 'alta'::text THEN 3 WHEN 'media'::text THEN 2 ELSE 1 END) DESC, id
+         Sort Method: top-N heapsort  Memory: 305kB
+         Buffers: shared hit=954
+         ->  Bitmap Heap Scan on tareas  (cost=232.85..5408.38 rows=5706 width=155) (actual time=0.319..1.680 rows=5754 loops=1)
+               Recheck Cond: (usuario_id = 14)
+               Filter: (NOT completada)
+               Rows Removed by Filter: 4246
+               Heap Blocks: exact=910
+               Buffers: shared hit=951
+               ->  Bitmap Index Scan on idx_tareas_usuario_creada  (cost=0.00..231.43 rows=10001 width=0) (actual time=0.257..0.257 rows=10000 loops=1)
+                     Index Cond: (usuario_id = 14)
+                     Buffers: shared hit=41
+ Planning:
+   Buffers: shared hit=14
+ Planning Time: 0.052 ms
+ Execution Time: 3.181 ms
+(19 rows)
+
+=== E. LISTADO orden titulo ===
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=2552.73..2640.55 rows=20 width=151) (actual time=11.210..11.212 rows=20 loops=1)
+   Buffers: shared hit=20748
+   ->  Incremental Sort  (cost=6.08..25059.88 rows=5706 width=151) (actual time=1.151..11.194 rows=600 loops=1)
+         Sort Key: titulo, id
+         Presorted Key: titulo
+         Full-sort Groups: 19  Sort Method: quicksort  Average Memory: 37kB  Peak Memory: 37kB
+         Buffers: shared hit=20748
+         ->  Index Scan using idx_tareas_titulo on tareas  (cost=0.42..24848.85 rows=5706 width=151) (actual time=0.036..11.019 rows=601 loops=1)
+               Filter: ((NOT completada) AND (usuario_id = 14))
+               Rows Removed by Filter: 19832
+               Buffers: shared hit=20745
+ Planning:
+   Buffers: shared hit=5
+ Planning Time: 0.044 ms
+ Execution Time: 11.226 ms
+(15 rows)
+
+=== F. BUSQUEDA sin acentos (q=presentacion) listado ===
+                                                                                                                                    QUERY PLAN                                                                                                                                     
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=12.43..241.98 rows=20 width=47) (actual time=1.385..1.387 rows=20 loops=1)
+   Buffers: shared hit=69
+   ->  Incremental Sort  (cost=12.43..11615.88 rows=1011 width=47) (actual time=1.384..1.385 rows=20 loops=1)
+         Sort Key: creada DESC, id DESC
+         Presorted Key: creada
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+         Buffers: shared hit=69
+         ->  Index Scan using idx_tareas_usuario_creada on tareas  (cost=0.42..11572.03 rows=1011 width=47) (actual time=0.137..1.375 rows=21 loops=1)
+               Index Cond: (usuario_id = 14)
+               Filter: ((translate(lower(titulo), 'áàäâãéèëêíìïîóòöôõúùüûñç'::text, 'aaaaaeeeeiiiiooooouuuunc'::text) ~~ '%presentacion%'::text) OR (translate(lower(descripcion), 'áàäâãéèëêíìïîóòöôõúùüûñç'::text, 'aaaaaeeeeiiiiooooouuuunc'::text) ~~ '%presentacion%'::text))
+               Rows Removed by Filter: 159
+               Buffers: shared hit=69
+ Planning:
+   Buffers: shared hit=17
+ Planning Time: 0.727 ms
+ Execution Time: 1.401 ms
+(16 rows)
+
+=== G. RESUMEN ===
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=5530.94..5530.95 rows=1 width=32) (actual time=2.208..2.209 rows=1 loops=1)
+   Buffers: shared hit=951
+   ->  Bitmap Heap Scan on tareas  (cost=233.93..5380.93 rows=10001 width=5) (actual time=0.353..1.394 rows=10000 loops=1)
+         Recheck Cond: (usuario_id = 14)
+         Heap Blocks: exact=910
+         Buffers: shared hit=951
+         ->  Bitmap Index Scan on idx_tareas_usuario_creada  (cost=0.00..231.43 rows=10001 width=0) (actual time=0.291..0.292 rows=10000 loops=1)
+               Index Cond: (usuario_id = 14)
+               Buffers: shared hit=41
+ Planning Time: 0.027 ms
+ Execution Time: 2.230 ms
+(11 rows)
+

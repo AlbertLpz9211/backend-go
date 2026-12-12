@@ -1,0 +1,13 @@
+ extname 
+---------
+ plpgsql
+ pg_trgm
+(2 rows)
+
+                       List of relations
+ Schema |            Name             | Type  | Owner  | Table  
+--------+-----------------------------+-------+--------+--------
+ public | idx_tareas_descripcion_trgm | index | tareas | tareas
+ public | idx_tareas_titulo_trgm      | index | tareas | tareas
+(2 rows)
+

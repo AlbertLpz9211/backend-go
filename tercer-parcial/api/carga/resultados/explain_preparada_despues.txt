@@ -1,0 +1,16 @@
+--- COUNT, 7 ejecuciones ---
+ Execution Time: 9.826 ms
+ Execution Time: 8.510 ms
+ Execution Time: 8.082 ms
+ Execution Time: 8.029 ms
+ Execution Time: 8.227 ms
+ Execution Time: 8.572 ms
+ Execution Time: 8.170 ms
+--- LISTADO, 7 ejecuciones ---
+ Execution Time: 1.446 ms
+ Execution Time: 1.412 ms
+ Execution Time: 1.402 ms
+ Execution Time: 1.391 ms
+ Execution Time: 1.408 ms
+ Execution Time: 1.384 ms
+ Execution Time: 1.414 ms

@@ -1,0 +1,16 @@
+$ docker exec api-db-1 psql -U tareas -d tareas -c "..."
+ tareas | usuarios_con_tareas 
+--------+---------------------
+ 200029 |                  23
+(1 row)
+
+ usuarios_de_carga | min_tareas | max_tareas 
+-------------------+------------+------------
+                20 |      10000 |      10000
+(1 row)
+
+ tabla 
+-------
+ 39 MB
+(1 row)
+

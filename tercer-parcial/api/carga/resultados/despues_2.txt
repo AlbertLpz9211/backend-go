@@ -1,0 +1,80 @@
+
+
+  █ THRESHOLDS 
+
+    checks{fase:medicion}
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{fase:medicion,tipo:buscar}
+    ✓ 'p(95)<10000' p(95)=944.72ms
+
+    http_req_duration{fase:medicion,tipo:completar}
+    ✓ 'p(95)<10000' p(95)=796.49ms
+
+    http_req_duration{fase:medicion,tipo:detalle}
+    ✓ 'p(95)<10000' p(95)=424.9ms
+
+    http_req_duration{fase:medicion,tipo:filtrar}
+    ✓ 'p(95)<10000' p(95)=895.33ms
+
+    http_req_duration{fase:medicion,tipo:listar}
+    ✓ 'p(95)<10000' p(95)=734.5ms
+
+    http_req_duration{fase:medicion,tipo:resumen}
+    ✓ 'p(95)<10000' p(95)=420.13ms
+
+    http_req_duration{fase:medicion}
+    ✗ 'p(95)<500' p(95)=793.03ms
+    ✗ 'p(99)<1000' p(99)=1.01s
+
+    http_reqs{fase:medicion}
+    ✓ 'count>0' count=82548
+
+    respuestas_malas{fase:medicion}
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 83136   560.956902/s
+    checks_succeeded...: 100.00% 83136 out of 83136
+    checks_failed......: 0.00%   0 out of 83136
+
+    ✓ listar sin filtros -> 200
+    ✓ listar filtrado -> 200
+    ✓ buscar por texto -> 200
+    ✓ detalle -> 200
+    ✓ marcar completada -> 200
+    ✓ resumen -> 200
+
+    CUSTOM
+    respuestas_malas.....................: 0.00%  0 out of 83136
+      { fase:medicion }..................: 0.00%  0 out of 82548
+
+    HTTP
+    http_req_duration....................: avg=165.45ms min=467.29µs med=20.34ms p(90)=625.26ms p(95)=791.55ms p(99)=1.01s    max=1.21s   
+      { expected_response:true }.........: avg=165.45ms min=467.29µs med=20.34ms p(90)=625.26ms p(95)=791.55ms p(99)=1.01s    max=1.21s   
+      { fase:medicion,tipo:buscar }......: avg=252.93ms min=11.53ms  med=43.46ms p(90)=835.3ms  p(95)=944.72ms p(99)=1.13s    max=1.21s   
+      { fase:medicion,tipo:completar }...: avg=187.64ms min=943.2µs  med=14.44ms p(90)=674.19ms p(95)=796.49ms p(99)=980.45ms max=1.14s   
+      { fase:medicion,tipo:detalle }.....: avg=92.51ms  min=469.25µs med=7.93ms  p(90)=315.56ms p(95)=424.9ms  p(99)=606.25ms max=831.01ms
+      { fase:medicion,tipo:filtrar }.....: avg=222.57ms min=2.45ms   med=26.81ms p(90)=791.62ms p(95)=895.33ms p(99)=1.07s    max=1.16s   
+      { fase:medicion,tipo:listar }......: avg=174.36ms min=1.32ms   med=13.89ms p(90)=628.52ms p(95)=734.5ms  p(99)=903.04ms max=1.14s   
+      { fase:medicion,tipo:resumen }.....: avg=69.6ms   min=467.29µs med=3.59ms  p(90)=289.96ms p(95)=420.13ms p(99)=649.56ms max=842.56ms
+      { fase:medicion }..................: avg=166.6ms  min=467.29µs med=20.68ms p(90)=627.47ms p(95)=793.03ms p(99)=1.01s    max=1.21s   
+    http_req_failed......................: 0.00%  0 out of 83156
+    http_reqs............................: 83156  561.091851/s
+      { fase:medicion }..................: 82548  556.989395/s
+
+    EXECUTION
+    iteration_duration...................: avg=3.09s    min=1.51s    med=2.45s   p(90)=5.23s    p(95)=5.63s    p(99)=6.18s    max=6.85s   
+    iterations...........................: 13856  93.492817/s
+    vus..................................: 2      min=0          max=400
+    vus_max..............................: 410    min=410        max=410
+
+    NETWORK
+    data_received........................: 277 MB 1.9 MB/s
+    data_sent............................: 26 MB  176 kB/s
+
+
+
+time="2026-12-12T13:07:23Z" level=error msg="thresholds on metrics 'http_req_duration{fase:medicion}' have been crossed"

@@ -1,0 +1,22 @@
+CREATE TABLE
+DO
+                       tipo                       | muestras | porcentaje 
+--------------------------------------------------+----------+------------
+ 4 listado con busqueda de texto                  |      320 |       29.6
+ 2 COUNT del total (busqueda con texto)           |      309 |       28.6
+ 3 listado (estado/orden/pagina)                  |      215 |       19.9
+ 1 COUNT del total (sin texto)                    |      140 |       13.0
+ 9 otra:  UPDATE tareas SET titulo = $2, descripc |       49 |        4.5
+ 5 resumen                                        |       40 |        3.7
+ 9 otra:  SELECT id, titulo, descripcion, priorid |        7 |        0.6
+(7 rows)
+
+      espera       | muestras | porcentaje 
+-------------------+----------+------------
+ CPU (sin espera)  |     1039 |       96.2
+ IO:WalSync        |       26 |        2.4
+ LWLock:WALWrite   |        8 |        0.7
+ Client:ClientRead |        5 |        0.5
+ IO:WalWrite       |        2 |        0.2
+(5 rows)
+

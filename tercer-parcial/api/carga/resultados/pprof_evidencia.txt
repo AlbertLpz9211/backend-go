@@ -1,0 +1,36 @@
+$ curl -s -o /dev/null -w "%{http_code}
+" --max-time 3 http://127.0.0.1:6060/debug/pprof/
+000
+# (arriba: pprof APAGADO, sin PPROF_DIRECCION; 000 = no hubo conexion)
+$ docker compose logs --no-log-prefix api | grep -c pprof
+0
+$ PPROF_DIRECCION=:6060 docker compose up -d api
+ Container api-api-1 Recreated 
+ Container api-api-1 Started 
+$ docker compose logs --no-log-prefix api | grep pprof
+{"time":"2026-12-12T13:48:21.798390425Z","level":"WARN","msg":"pprof escucha en TODAS las interfaces: cualquiera que llegue a este puerto ve el interior de la API; usa 127.0.0.1 o no publiques el puerto","pprof_direccion":":6060"}
+{"time":"2026-12-12T13:48:21.798492383Z","level":"INFO","msg":"pprof escuchando (servidor aparte, no es la API publica)","pprof_direccion":":6060"}
+$ curl -s -o /dev/null -w "%{http_code}
+" http://127.0.0.1:6060/debug/pprof/
+200
+# (arriba: puerto privado 6060, pprof ENCENDIDO)
+$ curl -s -o /dev/null -w "%{http_code}
+" http://127.0.0.1:8080/debug/pprof/
+404
+$ curl -s -o /dev/null -w "%{http_code}
+" "http://127.0.0.1:8080/debug/pprof/profile?seconds=1"
+404
+# (arriba: el puerto PUBLICO 8080 contesta 404 a pprof)
+$ curl -s "http://127.0.0.1:6060/debug/pprof/" | grep -o "href=.[a-z]*?debug=1" | head -8
+href='allocs?debug=1
+href='block?debug=1
+href='cmdline?debug=1
+href='goroutine?debug=1
+href='heap?debug=1
+href='mutex?debug=1
+href='profile?debug=1
+href='symbol?debug=1
+$ docker port api-api-1
+6060/tcp -> 127.0.0.1:6060
+8080/tcp -> 0.0.0.0:8080
+8080/tcp -> [::]:8080

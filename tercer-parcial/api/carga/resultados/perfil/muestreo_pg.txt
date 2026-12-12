@@ -1,0 +1,17 @@
+CREATE TABLE
+DO
+                         tipo                          | muestras | porcentaje 
+-------------------------------------------------------+----------+------------
+ 2 COUNT del total (busqueda con texto)                |     1201 |       85.2
+ 3 listado (estado/orden/pagina)                       |       76 |        5.4
+ 1 COUNT del total (sin texto)                         |       69 |        4.9
+ 4 listado con busqueda de texto                       |       35 |        2.5
+ 9 otra:                                              +|       14 |        1.0
+                 UPDATE tareas                        +|          | 
+                 SET titulo = $2,                     +|          | 
+                         d                             |          | 
+ 5 resumen                                             |       11 |        0.8
+ 9 otra:                                              +|        4 |        0.3
+                 SELECT id, titulo, descripcion, prior |          | 
+(7 rows)
+

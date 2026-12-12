@@ -1,0 +1,16 @@
+diff --git a/private/tmp/claude-501/s/312913408810/scratchpad/tarea_repo.go.bak b/internal/repository/tarea_repo.go
+index 65a4b20..152112d 100644
+--- a/private/tmp/claude-501/s/312913408810/scratchpad/tarea_repo.go.bak
++++ b/internal/repository/tarea_repo.go
+@@ -304,7 +304,9 @@ func normalizarTexto(s string) string {
+ 	return reemplazoAcentos.Replace(strings.ToLower(strings.TrimSpace(s)))
+ }
+ 
++// reemplazoLike se crea UNA vez: strings.NewReplacer arma tablas internas y es caro.
++var reemplazoLike = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
++
+ func escaparLike(s string) string {
+-	r := strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
+-	return r.Replace(s)
++	return reemplazoLike.Replace(s)
+ }

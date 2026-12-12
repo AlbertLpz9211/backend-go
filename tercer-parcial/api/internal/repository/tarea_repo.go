@@ -76,8 +76,20 @@ func (r *TareaRepoPG) Obtener(ctx context.Context, usuarioID, id int64) (domain.
 	return tarea, err
 }
 
-// Listar consulta tareas aplicando filtros de estado, texto sin acentos, orden y paginacion.
-func (r *TareaRepoPG) Listar(ctx context.Context, usuarioID int64, f domain.FiltroTareas) (domain.Pagina[domain.Tarea], error) {
+// consultasListado es el resultado de armar el SQL de un listado: la consulta del
+// total (para la paginacion) y la de la pagina, cada una con sus argumentos.
+type consultasListado struct {
+	SQLTotal      string
+	ArgsTotal     []any
+	SQLListado    string
+	ArgsListado   []any
+	Pagina, Limit int
+}
+
+// construirConsultasListado arma (SIN tocar la base) el SQL del listado a partir del
+// filtro. Esta separada de Listar para poder medirla con un benchmark de Go
+// (sesion 23): es la parte "pura", sin red ni Postgres.
+func construirConsultasListado(usuarioID int64, f domain.FiltroTareas) consultasListado {
 	pagina := f.Pagina
 	if pagina <= 0 {
 		pagina = 1
@@ -118,22 +130,34 @@ func (r *TareaRepoPG) Listar(ctx context.Context, usuarioID int64, f domain.Filt
 		whereSQL = " WHERE " + strings.Join(condiciones, " AND ")
 	}
 
+	argsListado := append(append([]any(nil), args...), limite, offset)
+	return consultasListado{
+		SQLTotal:  "SELECT COUNT(*) FROM tareas" + whereSQL,
+		ArgsTotal: args,
+		SQLListado: fmt.Sprintf(
+			"SELECT id, titulo, descripcion, prioridad, completada, vence, creada, actualizada FROM tareas%s ORDER BY %s LIMIT $%d OFFSET $%d",
+			whereSQL,
+			clausulaOrden(f.Orden),
+			len(args)+1,
+			len(args)+2,
+		),
+		ArgsListado: argsListado,
+		Pagina:      pagina,
+		Limit:       limite,
+	}
+}
+
+// Listar consulta tareas aplicando filtros de estado, texto sin acentos, orden y paginacion.
+func (r *TareaRepoPG) Listar(ctx context.Context, usuarioID int64, f domain.FiltroTareas) (domain.Pagina[domain.Tarea], error) {
+	c := construirConsultasListado(usuarioID, f)
+	pagina, limite := c.Pagina, c.Limit
+
 	var total int
-	consultaTotal := "SELECT COUNT(*) FROM tareas" + whereSQL
-	if err := r.pool.QueryRow(ctx, consultaTotal, args...).Scan(&total); err != nil {
+	if err := r.pool.QueryRow(ctx, c.SQLTotal, c.ArgsTotal...).Scan(&total); err != nil {
 		return domain.Pagina[domain.Tarea]{}, err
 	}
 
-	argsListado := append(append([]any(nil), args...), limite, offset)
-	consultaListado := fmt.Sprintf(
-		"SELECT id, titulo, descripcion, prioridad, completada, vence, creada, actualizada FROM tareas%s ORDER BY %s LIMIT $%d OFFSET $%d",
-		whereSQL,
-		clausulaOrden(f.Orden),
-		len(args)+1,
-		len(args)+2,
-	)
-
-	filas, err := r.pool.Query(ctx, consultaListado, argsListado...)
+	filas, err := r.pool.Query(ctx, c.SQLListado, c.ArgsListado...)
 	if err != nil {
 		return domain.Pagina[domain.Tarea]{}, err
 	}

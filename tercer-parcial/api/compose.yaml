@@ -12,6 +12,8 @@ services:
       - ./migraciones/000001_tareas.up.sql:/docker-entrypoint-initdb.d/01_tareas.sql:ro
       - ./migraciones/000002_usuarios.up.sql:/docker-entrypoint-initdb.d/02_usuarios.sql:ro
       - ./migraciones/semilla.sql:/docker-entrypoint-initdb.d/03_semilla.sql:ro
+      # Sesion 23: indices de trigramas para la busqueda de texto (ver el archivo).
+      - ./migraciones/000003_busqueda_trigram.up.sql:/docker-entrypoint-initdb.d/04_busqueda_trigram.sql:ro
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U tareas -d tareas"]
@@ -68,6 +70,12 @@ services:
       LOGIN_VENTANA: ${LOGIN_VENTANA:-15m}
       SALUD_TIMEOUT: 2s
       BCRYPT_COSTO: ${BCRYPT_COSTO:-12}
+      # --- Sesion 23: pprof ---
+      # Vacio = pprof APAGADO (ni se abre el puerto). Para encenderlo en clase:
+      #   PPROF_DIRECCION=:6060 docker compose up -d api
+      # Dentro del contenedor hay que escuchar en todas las interfaces (":6060") para que
+      # el puerto publicado llegue; la proteccion esta en "ports": solo 127.0.0.1 del anfitrion.
+      PPROF_DIRECCION: ${PPROF_DIRECCION:-}
     # "Vivo" (no "listo"): el healthcheck usa /salud/vivo para que una base lenta no
     # marque la API como no saludable. wget viene en la imagen alpine (no hay curl).
     healthcheck:
@@ -81,6 +89,8 @@ services:
     # anfitrion); para escalar se usa el archivo compose.escalado.yaml.
     ports:
       - "8080:8080"
+      # pprof SOLO en el loopback del anfitrion: nadie de la red lo alcanza.
+      - "127.0.0.1:6060:6060"
 
   # Cliente web opcional: levantar con "docker compose --profile cliente up"
   cliente:

@@ -16,7 +16,6 @@ type AutorRepo struct {
 	pool *pgxpool.Pool // dependencia INYECTADA desde main, no creada aquí
 }
 
-
 func NuevoAutorRepo(pool *pgxpool.Pool) *AutorRepo {
 	return &AutorRepo{pool: pool}
 }
@@ -43,7 +42,7 @@ func (r *AutorRepo) Crear(ctx context.Context, a domain.Autor) (domain.Autor, er
 // ------------------------------------------------------------- READ uno ----
 
 func (r *AutorRepo) Obtener(ctx context.Context, id int64) (domain.Autor, error) {
-	
+
 	const q = `
 		SELECT id, nombre, COALESCE(nacionalidad, ''), creado_en
 		FROM autores

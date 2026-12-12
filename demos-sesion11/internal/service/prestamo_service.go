@@ -15,7 +15,7 @@ func NuevoPrestamoService(repo PrestamoRepo) *PrestamoService {
 	return &PrestamoService{repo: repo}
 }
 
-func (s *PrestamoService) Prestar(ctx context.Context, libroID, usuarioID int64, dias=7 int) (domain.Prestamo, error) {
+func (s *PrestamoService) Prestar(ctx context.Context, libroID, usuarioID int64, dias int) (domain.Prestamo, error) {
 	if libroID <= 0 {
 		return domain.Prestamo{}, &domain.ErrValidacion{Campo: "libro_id", Regla: "obligatorio y positivo"}
 	}

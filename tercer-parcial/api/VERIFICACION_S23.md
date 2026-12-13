@@ -236,6 +236,12 @@ contraseña `demo1234`, el mismo hash bcrypt de `demo@ung.mx`) y **200 000 tarea
 usuario**, con 40 % completadas, vencimientos de -60 a +59 días, títulos con acentos y eñes, y fechas de creación en el
 último año. Es determinista (sin `random()`).
 
+> **Por qué `count(*)` dice 200 029 y no 200 000.** Las 200 000 son las de la semilla de carga. Las 29 restantes son las que
+> ya vivían en el laboratorio: **25** de `demo@ung.mx` y **2** de `otro@ung.mx` (la semilla del paso 3, la que verifica el
+> aislamiento) y **2** de un usuario `humo-*` que dejó una corrida de la prueba de humo. No estorban a la medición: la carga
+> solo entra con las 20 cuentas `carga*`, que tienen 10 000 cada una. Se dice aquí porque **un número que no cuadra con el
+> esperado se explica, no se redondea**.
+
 ```text
 $ docker exec api-db-1 psql -U tareas -d tareas -c "..."
  tareas | usuarios_con_tareas 
@@ -1100,7 +1106,7 @@ La tabla principal de la sección 9 se remidió con el mismo método (tres pares
 | p99 (ms) | 1024.1 (1012.7 - 1036.5) | 1012.8 (987.8 - 1032.3) | -1 % | 990 → 1024 |
 | req/s | 455.5 (453.8 - 457.1) | 682.2 (649.7 - 715.5) | +50 % | 461 → 689 |
 
-Dos series independientes, medidas en días y condiciones distintas, que coinciden: **la medición de 400 VU es sólida**.
+Dos series independientes que coinciden: **la medición de 400 VU es sólida**. Precisión honesta sobre esa independencia: **las dos se midieron el mismo 12-dic**, con horas de diferencia, no en días distintos. Son independientes en el método (5 corridas seguidas por lado contra 3 pares intercalados) y en las condiciones de la máquina, **no en la fecha**.
 Y conviene decir en voz alta por qué se reconfirmó: **no porque se dudara del número, sino porque la serie vecina
 resultó falsa.** Cuando una medición de un lote se cae, se vuelven a pesar las demás.
 
@@ -1130,7 +1136,21 @@ las nota. Se puso a prueba a propósito, sin índices y a 150 VU:
 La serie de 150 VU retirada daba, en 5 corridas internamente consistentes, p50 147 ms, p95 464 ms y 253 req/s sin índices.
 La remedida da, en 4 corridas igual de consistentes, p50 4.1 ms, p95 107 ms y 352 req/s **con los mismos datos, el mismo
 escenario y el mismo número de usuarios**. Dos mediciones estables que se contradicen: la diferencia es **sistemática**, de
-estado, no ruido. Se descartó la hinchazón (arriba). No se identificó la causa. Las dos candidatas que quedan sin probar son
+estado, no ruido. Se descartó la hinchazón (arriba). No se identificó la causa.
+
+**Y hay un detalle que lo vuelve más raro, no menos: se movieron LOS DOS lados, en direcciones opuestas.** No es que el
+"antes" saliera mal y el "después" coincidiera:
+
+| Lado | Serie retirada | Remedida | |
+|---|---|---|---|
+| Sin índices (p95) | 464 ms | 107 ms | el "antes" **bajó** 4.3× |
+| Con índices (p95) | 14.5 ms | 97.9 ms | el "después" **subió** 6.8× |
+
+Si solo se hubiera movido el "antes", la sospecha natural sería algo que penaliza el recorrido de filas (hinchazón, caché
+fría). Pero el "después" también cambió, y **en el sentido contrario**. Es decir: en la serie retirada el índice parecía
+decisivo, y en la remedida apenas importa. Lo que cambió entre una y otra **no es el estado de un lado: es el régimen
+completo de la medición**, y no se ha identificado qué lo fija. Mientras no se sepa, **ninguna cifra de 150 VU de la
+primera tanda sirve para nada**, ni siquiera como cota. Las dos candidatas que quedan sin probar son
 el estado de la caché de Postgres y de la VM de Docker en ese momento, y la carga externa de la máquina (durante esa serie
 corrían otros procesos de trabajo pesados, entre ellos una subida de 322 KB a un servicio en la nube) — pero como la serie
 de **400 VU se midió en esa misma ventana y sí reproduce**, la carga externa **no basta** como explicación.
@@ -1438,7 +1458,7 @@ Resumen: 109 correctas, 0 fallidas
   dan p50 4.1 ms y p95 107 ms. La serie "antes" de 150 VU (p50 147 ms, p95 464 ms) **se retiró** del documento. Se probó la
   hipótesis de la hinchazón de la tabla y **se refutó** (explica un 28 % del p95, no un 400 %). La causa sigue sin
   identificar; la carga externa de la máquina tampoco basta, porque la serie de 400 VU se midió en la misma ventana y sí
-  reproduce. Ver la sección 10 bis.
+  reproduce. Ver, en la sección 10, "La hinchazón de la tabla: la hipótesis que se probó y no alcanzó" y "Lo que no se pudo explicar".
 - **No se probó un ejecutor de tasa de llegada constante** (modelo abierto), que sería la medición correcta de "peticiones por
   segundo sostenibles" y de la latencia sin el efecto de la cola de un modelo cerrado.
 - **No se midió el siguiente cuello de botella ni se aplicó ningún segundo cambio.** Las causas probables del p95 que no bajó

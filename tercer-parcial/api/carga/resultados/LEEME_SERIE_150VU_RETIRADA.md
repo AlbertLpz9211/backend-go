@@ -18,3 +18,18 @@ hinchazon de la tabla).
 
 Se conservan en lugar de borrarlos porque la serie retirada **es material de clase**: la
 sesion 23 la usa para ensenar como se destapa una medicion que no se reproduce.
+
+
+# Aviso 2: estos crudos fueron REDACTADOS antes de publicarse
+
+Los `.json` de k6 incluyen, en el resumen de `setup()`, los **tokens JWT** de las 20 cuentas de
+carga (`carga01@carga.ung.mx` ... `carga20@carga.ung.mx`). Antes de publicar el repositorio se
+sustituyeron **560 tokens en 28 archivos** por el texto `<JWT-REDACTADO-no-se-publica>`.
+
+**Nada mas se toco:** las metricas, los percentiles, los conteos y los tiempos estan intactos, y
+los `.json` siguen siendo JSON valido (se comprobo volviendo a parsearlos).
+
+Eran tokens de laboratorio, de cuentas falsas, ya vencidos (duran 24 h) y firmados con el secreto
+que el propio curso publica en `.env.example`, asi que no habia una credencial real en riesgo.
+Se redactaron igual **por coherencia**: este curso ensena a no dejar tokens en registros ni en
+respuestas, y un repositorio publico de ese curso no puede llevar 560 JWT dentro.

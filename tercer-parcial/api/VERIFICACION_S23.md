@@ -1058,6 +1058,13 @@ más una corrida suelta previa = **4 corridas por lado**. En cada par se quitan 
 `ANALYZE`, se mide; se vuelven a crear con la migración 000003, `ANALYZE`, y se mide otra vez. Intercalar protege contra
 la deriva: si la máquina se calienta o se enfría, afecta a los dos lados por igual.
 
+> **Los crudos se publicaron REDACTADOS.** Los `.json` de k6 traen en el resumen de `setup()` los **tokens JWT** de las 20
+> cuentas de carga. Antes de publicar se sustituyeron **560 tokens en 28 archivos** por `<JWT-REDACTADO-no-se-publica>`;
+> **las métricas, los percentiles y los tiempos están intactos** y los archivos siguen siendo JSON válido. Eran tokens de
+> cuentas falsas, vencidos y firmados con el secreto que `.env.example` publica, así que no había credencial real en
+> riesgo: se redactaron **por coherencia** con lo que enseña el propio curso. Queda dicho aquí porque **alterar evidencia,
+> aunque sea para bien, se declara.** Ver `carga/resultados/LEEME_SERIE_150VU_RETIRADA.md`.
+
 **Dónde están las salidas crudas.** Las tres corridas de cada lado se lanzaron con la misma etiqueta, así que en
 `carga/resultados/` solo sobrevive el JSON de la última de cada triple (`q150_sin_indices_1.json`,
 `q150_con_indices_1.json`, y sus equivalentes de 400 VU); **las tres líneas de cada lado están completas** en

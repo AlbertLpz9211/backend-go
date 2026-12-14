@@ -11,6 +11,7 @@ Código de las demostraciones de clase. Cada sesión vive en su propia carpeta
 | 4 | 29 sep | 2.1 REST y `net/http`. La API en Kubernetes (kind) | [`demos-sesion4/`](demos-sesion4/) |
 | 11 | 27 oct | 3.2 CRUD completo de la biblioteca con Go + PostgreSQL en Docker Compose | [`demos-sesion11/`](demos-sesion11/) |
 | 19–22 | 25 nov – 8 dic | Laboratorio del tercer parcial: la **API de Tareas**, construida por ingeniería inversa de un cliente React | [`tercer-parcial/`](tercer-parcial/) |
+| 23 | 9 dic | **Medir, no adivinar**: perfilado con `pprof`, *benchmarks* con `benchstat` y prueba de carga con k6 sobre la API terminada | [`tercer-parcial/api/`](tercer-parcial/api/) |
 
 ## Tercer parcial: la API de Tareas
 
@@ -41,8 +42,26 @@ cd tercer-parcial/api
 ./montar_laboratorio.sh      # levanta Postgres, Redis y la API, migra, siembra, prueba y hace el humo
 ```
 
-Cada paso trae su evidencia ejecutada: `VERIFICACION_PASO3.md` y `VERIFICACION_PASO4.md` recogen los
-comandos y sus salidas literales, incluido lo que **no** se pudo verificar.
+Cada paso trae su evidencia ejecutada: `VERIFICACION_PASO3.md`, `VERIFICACION_PASO4.md` y
+`VERIFICACION_S23.md` recogen los comandos y sus salidas literales, incluido lo que **no** se pudo
+verificar.
+
+### La sesión 23: medir, no adivinar
+
+Sobre la API ya terminada se hizo un taller de medición: `pprof` en un servidor aparte (nunca en el
+puerto público), *benchmarks* comparados con `benchstat`, y una prueba de carga con **k6 en
+contenedor** sobre **200 000 tareas**. El cuello de botella no se adivinó: se encontró muestreando
+`pg_stat_activity`, resultó ser el `COUNT(*)` de la paginación con búsqueda de texto sin acentos, y
+se corrigió con dos índices GIN de trigramas (migración `000003`), con la hipótesis escrita y
+**fechada antes** del cambio.
+
+El resultado que más enseña **no es el índice**. Una serie de cinco corridas, internamente
+consistentísima, decía que el cambio bajaba el p95 un 97 %. **Era falsa**: al repetirla con pares
+intercalados y la máquina en reposo, la mejora real del p95 resultó ser del 8 %, y la del p90 del
+61 %. La serie se retiró del entregable y la causa de la discrepancia **se investigó y no se
+encontró**; todo ello está escrito en `VERIFICACION_S23.md`, con los crudos en `carga/resultados/`.
+Es el material de la receta 9 del guion de esa sesión: *una medición que no se reproduce no es un
+dato, es una anécdota.*
 
 ## Requisitos
 

@@ -1,0 +1,17 @@
+Hipotesis escrita ANTES de aplicar el cambio (2026-12-12 05:56:42 MST)
+
+Observaciones previas: (1) docker stats durante la carga: db ~827 % de CPU, api ~30 %.
+(2) El perfil de CPU de Go solo suma 6.89 s en 30 s: el cuello no esta en Go.
+(3) El muestreo de pg_stat_activity (150 muestras) pone 85.2 % del tiempo activo de la base en
+    "COUNT(*) del total, con busqueda de texto" aunque esa consulta sea ~1 de cada 6 peticiones.
+(4) EXPLAIN ANALYZE: ese COUNT tarda ~79-91 ms porque evalua translate(lower(titulo)) y, si falla,
+    translate(lower(descripcion)) en las 10 000 filas del usuario; el listado equivalente tarda 1.5 ms
+    (plan generico con Index Scan que se detiene al juntar 20 filas), pero el COUNT no puede detenerse.
+
+HIPOTESIS: el COUNT de la busqueda sin acentos es el cuello de botella. Un indice GIN de trigramas
+(pg_trgm) sobre CADA una de las dos expresiones exactas del WHERE permitira a Postgres combinar
+(BitmapOr de titulo/descripcion, BitmapAnd con usuario_id) y evaluar la expresion solo en las ~1 000
+filas candidatas en lugar de 10 000.
+PREDICCION: ese COUNT baja de ~80 ms a menos de 15 ms; con la base menos saturada, el p95 global de
+la prueba (hoy ~900 ms) baja por debajo de los 500 ms del umbral y los req/s suben.
+UN SOLO CAMBIO: migracion 000003 (extension + 2 indices). No se toca el codigo Go.

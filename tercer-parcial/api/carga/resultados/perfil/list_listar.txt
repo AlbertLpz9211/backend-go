@@ -1,0 +1,12 @@
+Total: 6.89s
+ROUTINE ======================== github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/repository.(*TareaRepoPG).Listar in internal/repository/tarea_repo.go
+      10ms      1.10s (flat, cum) 15.97% of Total
+         .       10ms    107:		args = append(args, "%"+escaparLike(qNorm)+"%")
+         .       10ms    109:		condiciones = append(condiciones, fmt.Sprintf(
+      10ms      460ms    123:	if err := r.pool.QueryRow(ctx, consultaTotal, args...).Scan(&total); err != nil {
+         .       10ms    128:	consultaListado := fmt.Sprintf(
+         .       10ms    131:		clausulaOrden(f.Orden),
+         .      380ms    136:	filas, err := r.pool.Query(ctx, consultaListado, argsListado...)
+         .       50ms    143:	for filas.Next() {
+         .      160ms    144:		tarea, err := escanearTarea(filas)
+         .       10ms    148:		datos = append(datos, tarea)

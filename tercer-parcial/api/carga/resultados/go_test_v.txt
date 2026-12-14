@@ -1,0 +1,753 @@
+?   	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/cmd/api	[no test files]
+=== RUN   TestBcryptCosto12ProduceUnHashVerificable
+--- PASS: TestBcryptCosto12ProduceUnHashVerificable (0.78s)
+=== RUN   TestBcryptHashesAntiguosSiguenVigentes
+--- PASS: TestBcryptHashesAntiguosSiguenVigentes (0.13s)
+=== RUN   TestMedirCostoBcrypt
+    bcrypt_costo_test.go:57: MEDICION bcrypt costo=10 corrida=1 tiempo=64.901042ms
+    bcrypt_costo_test.go:57: MEDICION bcrypt costo=10 corrida=2 tiempo=64.370083ms
+    bcrypt_costo_test.go:57: MEDICION bcrypt costo=10 corrida=3 tiempo=64.900458ms
+    bcrypt_costo_test.go:60: MEDICION bcrypt costo=10 media=64.723861ms
+    bcrypt_costo_test.go:57: MEDICION bcrypt costo=12 corrida=1 tiempo=262.218667ms
+    bcrypt_costo_test.go:57: MEDICION bcrypt costo=12 corrida=2 tiempo=257.292458ms
+    bcrypt_costo_test.go:57: MEDICION bcrypt costo=12 corrida=3 tiempo=255.863875ms
+    bcrypt_costo_test.go:60: MEDICION bcrypt costo=12 media=258.458333ms
+--- PASS: TestMedirCostoBcrypt (0.97s)
+=== RUN   TestBcryptHashearYComparar
+--- PASS: TestBcryptHashearYComparar (0.00s)
+=== RUN   TestBcryptUsaSalDistintaCadaVez
+--- PASS: TestBcryptUsaSalDistintaCadaVez (0.00s)
+=== RUN   TestBcryptRespetaElCosteInyectado
+--- PASS: TestBcryptRespetaElCosteInyectado (0.06s)
+=== RUN   TestBcryptContrasenaDemasiadoLargaDaError
+--- PASS: TestBcryptContrasenaDemasiadoLargaDaError (0.00s)
+=== RUN   TestBcryptCompararConHashInvalido
+--- PASS: TestBcryptCompararConHashInvalido (0.00s)
+=== RUN   TestEmitirYValidarIdaYVuelta
+--- PASS: TestEmitirYValidarIdaYVuelta (0.00s)
+=== RUN   TestEmitirClaimsYAlgoritmo
+--- PASS: TestEmitirClaimsYAlgoritmo (0.00s)
+=== RUN   TestValidarTokenExpirado
+--- PASS: TestValidarTokenExpirado (0.00s)
+=== RUN   TestValidarRechazaTokensMalos
+=== RUN   TestValidarRechazaTokensMalos/cuerpo_manipulado
+=== RUN   TestValidarRechazaTokensMalos/sub_no_numerico
+=== RUN   TestValidarRechazaTokensMalos/sub_cero
+=== RUN   TestValidarRechazaTokensMalos/sin_sub
+=== RUN   TestValidarRechazaTokensMalos/cadena_vacia
+=== RUN   TestValidarRechazaTokensMalos/basura
+=== RUN   TestValidarRechazaTokensMalos/dos_partes
+=== RUN   TestValidarRechazaTokensMalos/algoritmo_HS512
+=== RUN   TestValidarRechazaTokensMalos/alg_none_sin_firma
+=== RUN   TestValidarRechazaTokensMalos/sin_exp
+=== RUN   TestValidarRechazaTokensMalos/sub_negativo
+=== RUN   TestValidarRechazaTokensMalos/firma_de_otro_secreto
+--- PASS: TestValidarRechazaTokensMalos (0.00s)
+    --- PASS: TestValidarRechazaTokensMalos/cuerpo_manipulado (0.00s)
+    --- PASS: TestValidarRechazaTokensMalos/sub_no_numerico (0.00s)
+    --- PASS: TestValidarRechazaTokensMalos/sub_cero (0.00s)
+    --- PASS: TestValidarRechazaTokensMalos/sin_sub (0.00s)
+    --- PASS: TestValidarRechazaTokensMalos/cadena_vacia (0.00s)
+    --- PASS: TestValidarRechazaTokensMalos/basura (0.00s)
+    --- PASS: TestValidarRechazaTokensMalos/dos_partes (0.00s)
+    --- PASS: TestValidarRechazaTokensMalos/algoritmo_HS512 (0.00s)
+    --- PASS: TestValidarRechazaTokensMalos/alg_none_sin_firma (0.00s)
+    --- PASS: TestValidarRechazaTokensMalos/sin_exp (0.00s)
+    --- PASS: TestValidarRechazaTokensMalos/sub_negativo (0.00s)
+    --- PASS: TestValidarRechazaTokensMalos/firma_de_otro_secreto (0.00s)
+PASS
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/auth	2.228s
+=== RUN   TestResumenRedisGuardarYObtener
+--- PASS: TestResumenRedisGuardarYObtener (0.00s)
+=== RUN   TestResumenRedisFalloDeCacheEsAusenciaSinError
+--- PASS: TestResumenRedisFalloDeCacheEsAusenciaSinError (0.00s)
+=== RUN   TestResumenRedisTTLConfigurado
+--- PASS: TestResumenRedisTTLConfigurado (0.00s)
+=== RUN   TestResumenRedisExpiraDeVerdad
+--- PASS: TestResumenRedisExpiraDeVerdad (0.41s)
+=== RUN   TestResumenRedisCadaUsuarioTieneSuClave
+--- PASS: TestResumenRedisCadaUsuarioTieneSuClave (0.00s)
+=== RUN   TestResumenRedisInvalidarSoloBorraAlUsuario
+--- PASS: TestResumenRedisInvalidarSoloBorraAlUsuario (0.00s)
+=== RUN   TestResumenRedisValorCorruptoDaError
+--- PASS: TestResumenRedisValorCorruptoDaError (0.00s)
+=== RUN   TestResumenRedisSonda
+--- PASS: TestResumenRedisSonda (0.00s)
+=== RUN   TestResumenRedisGuardarExigeTTLPositivo
+--- PASS: TestResumenRedisGuardarExigeTTLPositivo (0.00s)
+=== RUN   TestResumenRedisInalcanzableDaErrorRapido
+redis: 2026/12/12 06:49:04 pool.go:914: redis: connection pool: failed to dial after 1 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+redis: 2026/12/12 06:49:04 pool.go:914: redis: connection pool: failed to dial after 1 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+redis: 2026/12/12 06:49:04 pool.go:914: redis: connection pool: failed to dial after 1 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+redis: 2026/12/12 06:49:04 pool.go:914: redis: connection pool: failed to dial after 1 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+--- PASS: TestResumenRedisInalcanzableDaErrorRapido (0.00s)
+=== RUN   TestAbrirRedisURLInvalida
+--- PASS: TestAbrirRedisURLInvalida (0.00s)
+PASS
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/cache	0.835s
+=== RUN   TestBcryptCostoPorOmisionEs12
+--- PASS: TestBcryptCostoPorOmisionEs12 (0.00s)
+=== RUN   TestBcryptCostoExplicito
+--- PASS: TestBcryptCostoExplicito (0.00s)
+=== RUN   TestBcryptCostoFueraDeRangoImpideArrancar
+--- PASS: TestBcryptCostoFueraDeRangoImpideArrancar (0.00s)
+=== RUN   TestPaso4ValoresPorOmision
+--- PASS: TestPaso4ValoresPorOmision (0.00s)
+=== RUN   TestPaso4ValoresExplicitos
+--- PASS: TestPaso4ValoresExplicitos (0.00s)
+=== RUN   TestPaso4LogFormatoSobreescribeAlEntorno
+--- PASS: TestPaso4LogFormatoSobreescribeAlEntorno (0.00s)
+=== RUN   TestPaso4NivelesDeLog
+--- PASS: TestPaso4NivelesDeLog (0.00s)
+=== RUN   TestPaso4ValoresInvalidosNombranLaVariable
+--- PASS: TestPaso4ValoresInvalidosNombranLaVariable (0.00s)
+=== RUN   TestCargarValoresPorOmision
+--- PASS: TestCargarValoresPorOmision (0.00s)
+=== RUN   TestCargarValoresExplicitos
+--- PASS: TestCargarValoresExplicitos (0.00s)
+=== RUN   TestCargarErroresClaros
+=== RUN   TestCargarErroresClaros/falta_JWT_SECRETO
+=== RUN   TestCargarErroresClaros/JWT_SECRETO_demasiado_corto
+=== RUN   TestCargarErroresClaros/falta_DATABASE_URL
+=== RUN   TestCargarErroresClaros/JWT_DURACION_ilegible
+=== RUN   TestCargarErroresClaros/JWT_DURACION_cero
+=== RUN   TestCargarErroresClaros/JWT_DURACION_negativa
+=== RUN   TestCargarErroresClaros/RESUMEN_TTL_ilegible
+=== RUN   TestCargarErroresClaros/RESUMEN_TTL_cero
+--- PASS: TestCargarErroresClaros (0.00s)
+    --- PASS: TestCargarErroresClaros/falta_JWT_SECRETO (0.00s)
+    --- PASS: TestCargarErroresClaros/JWT_SECRETO_demasiado_corto (0.00s)
+    --- PASS: TestCargarErroresClaros/falta_DATABASE_URL (0.00s)
+    --- PASS: TestCargarErroresClaros/JWT_DURACION_ilegible (0.00s)
+    --- PASS: TestCargarErroresClaros/JWT_DURACION_cero (0.00s)
+    --- PASS: TestCargarErroresClaros/JWT_DURACION_negativa (0.00s)
+    --- PASS: TestCargarErroresClaros/RESUMEN_TTL_ilegible (0.00s)
+    --- PASS: TestCargarErroresClaros/RESUMEN_TTL_cero (0.00s)
+PASS
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/config	0.612s
+=== RUN   TestSinVariablePprofNoExiste
+--- PASS: TestSinVariablePprofNoExiste (0.00s)
+=== RUN   TestConVariablePprofSirveElIndiceYNoCuelgaDeDefaultServeMux
+--- PASS: TestConVariablePprofSirveElIndiceYNoCuelgaDeDefaultServeMux (0.00s)
+=== RUN   TestDireccionAbierta
+--- PASS: TestDireccionAbierta (0.00s)
+PASS
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/diagnostico	1.128s
+=== RUN   TestTareaValidar
+=== RUN   TestTareaValidar/valida_minima_con_vence_nulo
+=== RUN   TestTareaValidar/valida_titulo_de_3_caracteres_tras_recortar_espacios
+=== RUN   TestTareaValidar/valida_titulo_de_exactamente_120_caracteres
+=== RUN   TestTareaValidar/valida_titulo_de_120_runas_con_acentos
+=== RUN   TestTareaValidar/valida_descripcion_de_exactamente_2000_caracteres
+=== RUN   TestTareaValidar/invalida_titulo_vacio
+=== RUN   TestTareaValidar/invalida_titulo_solo_espacios
+=== RUN   TestTareaValidar/invalida_titulo_de_2_caracteres
+=== RUN   TestTareaValidar/invalida_titulo_de_2_caracteres_tras_recortar_espacios
+=== RUN   TestTareaValidar/invalida_titulo_de_121_caracteres
+=== RUN   TestTareaValidar/invalida_descripcion_de_2001_caracteres
+=== RUN   TestTareaValidar/invalida_prioridad_desconocida
+=== RUN   TestTareaValidar/invalida_prioridad_vacia
+=== RUN   TestTareaValidar/invalida_fecha_con_formato_incorrecto
+=== RUN   TestTareaValidar/invalida_fecha_inexistente_en_calendario
+=== RUN   TestTareaValidar/invalida_fecha_cadena_vacia
+--- PASS: TestTareaValidar (0.00s)
+    --- PASS: TestTareaValidar/valida_minima_con_vence_nulo (0.00s)
+    --- PASS: TestTareaValidar/valida_titulo_de_3_caracteres_tras_recortar_espacios (0.00s)
+    --- PASS: TestTareaValidar/valida_titulo_de_exactamente_120_caracteres (0.00s)
+    --- PASS: TestTareaValidar/valida_titulo_de_120_runas_con_acentos (0.00s)
+    --- PASS: TestTareaValidar/valida_descripcion_de_exactamente_2000_caracteres (0.00s)
+    --- PASS: TestTareaValidar/invalida_titulo_vacio (0.00s)
+    --- PASS: TestTareaValidar/invalida_titulo_solo_espacios (0.00s)
+    --- PASS: TestTareaValidar/invalida_titulo_de_2_caracteres (0.00s)
+    --- PASS: TestTareaValidar/invalida_titulo_de_2_caracteres_tras_recortar_espacios (0.00s)
+    --- PASS: TestTareaValidar/invalida_titulo_de_121_caracteres (0.00s)
+    --- PASS: TestTareaValidar/invalida_descripcion_de_2001_caracteres (0.00s)
+    --- PASS: TestTareaValidar/invalida_prioridad_desconocida (0.00s)
+    --- PASS: TestTareaValidar/invalida_prioridad_vacia (0.00s)
+    --- PASS: TestTareaValidar/invalida_fecha_con_formato_incorrecto (0.00s)
+    --- PASS: TestTareaValidar/invalida_fecha_inexistente_en_calendario (0.00s)
+    --- PASS: TestTareaValidar/invalida_fecha_cadena_vacia (0.00s)
+=== RUN   TestTareaValidarMultiplesCampos
+--- PASS: TestTareaValidarMultiplesCampos (0.00s)
+=== RUN   TestRegistroValidoNoDaError
+--- PASS: TestRegistroValidoNoDaError (0.00s)
+=== RUN   TestRegistroValidarCampoPorCampo
+=== RUN   TestRegistroValidarCampoPorCampo/nombre_vacio
+=== RUN   TestRegistroValidarCampoPorCampo/nombre_solo_espacios
+=== RUN   TestRegistroValidarCampoPorCampo/nombre_demasiado_largo
+=== RUN   TestRegistroValidarCampoPorCampo/correo_vacio
+=== RUN   TestRegistroValidarCampoPorCampo/correo_sin_arroba
+=== RUN   TestRegistroValidarCampoPorCampo/correo_sin_dominio
+=== RUN   TestRegistroValidarCampoPorCampo/correo_sin_punto_en_el_dominio
+=== RUN   TestRegistroValidarCampoPorCampo/correo_con_espacios
+=== RUN   TestRegistroValidarCampoPorCampo/correo_con_nombre_visible
+=== RUN   TestRegistroValidarCampoPorCampo/contrasena_vacia
+=== RUN   TestRegistroValidarCampoPorCampo/contrasena_de_7_caracteres
+=== RUN   TestRegistroValidarCampoPorCampo/contrasena_de_7_caracteres_multibyte
+=== RUN   TestRegistroValidarCampoPorCampo/contrasena_de_73_bytes_(limite_de_bcrypt)
+--- PASS: TestRegistroValidarCampoPorCampo (0.00s)
+    --- PASS: TestRegistroValidarCampoPorCampo/nombre_vacio (0.00s)
+    --- PASS: TestRegistroValidarCampoPorCampo/nombre_solo_espacios (0.00s)
+    --- PASS: TestRegistroValidarCampoPorCampo/nombre_demasiado_largo (0.00s)
+    --- PASS: TestRegistroValidarCampoPorCampo/correo_vacio (0.00s)
+    --- PASS: TestRegistroValidarCampoPorCampo/correo_sin_arroba (0.00s)
+    --- PASS: TestRegistroValidarCampoPorCampo/correo_sin_dominio (0.00s)
+    --- PASS: TestRegistroValidarCampoPorCampo/correo_sin_punto_en_el_dominio (0.00s)
+    --- PASS: TestRegistroValidarCampoPorCampo/correo_con_espacios (0.00s)
+    --- PASS: TestRegistroValidarCampoPorCampo/correo_con_nombre_visible (0.00s)
+    --- PASS: TestRegistroValidarCampoPorCampo/contrasena_vacia (0.00s)
+    --- PASS: TestRegistroValidarCampoPorCampo/contrasena_de_7_caracteres (0.00s)
+    --- PASS: TestRegistroValidarCampoPorCampo/contrasena_de_7_caracteres_multibyte (0.00s)
+    --- PASS: TestRegistroValidarCampoPorCampo/contrasena_de_73_bytes_(limite_de_bcrypt) (0.00s)
+=== RUN   TestRegistroValidarLimitesAceptados
+=== RUN   TestRegistroValidarLimitesAceptados/contrasena_de_exactamente_8_caracteres
+=== RUN   TestRegistroValidarLimitesAceptados/contrasena_de_8_caracteres_multibyte
+=== RUN   TestRegistroValidarLimitesAceptados/contrasena_de_exactamente_72_bytes
+--- PASS: TestRegistroValidarLimitesAceptados (0.00s)
+    --- PASS: TestRegistroValidarLimitesAceptados/contrasena_de_exactamente_8_caracteres (0.00s)
+    --- PASS: TestRegistroValidarLimitesAceptados/contrasena_de_8_caracteres_multibyte (0.00s)
+    --- PASS: TestRegistroValidarLimitesAceptados/contrasena_de_exactamente_72_bytes (0.00s)
+=== RUN   TestRegistroValidarAcumulaTodosLosErrores
+--- PASS: TestRegistroValidarAcumulaTodosLosErrores (0.00s)
+=== RUN   TestNormalizarCorreo
+--- PASS: TestNormalizarCorreo (0.00s)
+PASS
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/domain	1.333s
+=== RUN   TestRegistro201
+--- PASS: TestRegistro201 (0.01s)
+=== RUN   TestRegistro409CorreoRepetido
+--- PASS: TestRegistro409CorreoRepetido (0.01s)
+=== RUN   TestRegistro422ValidacionPorCampo
+--- PASS: TestRegistro422ValidacionPorCampo (0.01s)
+=== RUN   TestRegistro400JSONInvalido
+--- PASS: TestRegistro400JSONInvalido (0.01s)
+=== RUN   TestRegistroNoRequiereToken
+--- PASS: TestRegistroNoRequiereToken (0.01s)
+=== RUN   TestLogin200
+--- PASS: TestLogin200 (0.01s)
+=== RUN   TestLoginElTokenEmitidoSirveEnLasRutasProtegidas
+--- PASS: TestLoginElTokenEmitidoSirveEnLasRutasProtegidas (0.01s)
+=== RUN   TestLogin401NoRevelaQueFallo
+--- PASS: TestLogin401NoRevelaQueFallo (0.01s)
+=== RUN   TestLogin400JSONInvalido
+--- PASS: TestLogin400JSONInvalido (0.01s)
+=== RUN   TestYo200
+--- PASS: TestYo200 (0.01s)
+=== RUN   TestYo401ConTodasLasFormasDeNoAutenticado
+=== RUN   TestYo401ConTodasLasFormasDeNoAutenticado/sin_cabecera
+=== RUN   TestYo401ConTodasLasFormasDeNoAutenticado/Bearer_sin_token
+=== RUN   TestYo401ConTodasLasFormasDeNoAutenticado/token_sin_esquema
+=== RUN   TestYo401ConTodasLasFormasDeNoAutenticado/token_basura
+=== RUN   TestYo401ConTodasLasFormasDeNoAutenticado/token_mal_formado
+=== RUN   TestYo401ConTodasLasFormasDeNoAutenticado/firma_alterada
+=== RUN   TestYo401ConTodasLasFormasDeNoAutenticado/firmado_con_otro_secreto
+=== RUN   TestYo401ConTodasLasFormasDeNoAutenticado/token_expirado
+=== RUN   TestYo401ConTodasLasFormasDeNoAutenticado/Bearer_con_token_vacio
+=== RUN   TestYo401ConTodasLasFormasDeNoAutenticado/esquema_Basic
+--- PASS: TestYo401ConTodasLasFormasDeNoAutenticado (0.01s)
+    --- PASS: TestYo401ConTodasLasFormasDeNoAutenticado/sin_cabecera (0.00s)
+    --- PASS: TestYo401ConTodasLasFormasDeNoAutenticado/Bearer_sin_token (0.00s)
+    --- PASS: TestYo401ConTodasLasFormasDeNoAutenticado/token_sin_esquema (0.00s)
+    --- PASS: TestYo401ConTodasLasFormasDeNoAutenticado/token_basura (0.00s)
+    --- PASS: TestYo401ConTodasLasFormasDeNoAutenticado/token_mal_formado (0.00s)
+    --- PASS: TestYo401ConTodasLasFormasDeNoAutenticado/firma_alterada (0.00s)
+    --- PASS: TestYo401ConTodasLasFormasDeNoAutenticado/firmado_con_otro_secreto (0.00s)
+    --- PASS: TestYo401ConTodasLasFormasDeNoAutenticado/token_expirado (0.00s)
+    --- PASS: TestYo401ConTodasLasFormasDeNoAutenticado/Bearer_con_token_vacio (0.00s)
+    --- PASS: TestYo401ConTodasLasFormasDeNoAutenticado/esquema_Basic (0.00s)
+=== RUN   TestYoEsquemaBearerNoDistingueMayusculas
+--- PASS: TestYoEsquemaBearerNoDistingueMayusculas (0.01s)
+=== RUN   TestYoTokenValidoDeUsuarioBorradoEs401
+--- PASS: TestYoTokenValidoDeUsuarioBorradoEs401 (0.01s)
+=== RUN   TestYoMetodoNoPermitido
+--- PASS: TestYoMetodoNoPermitido (0.01s)
+=== RUN   TestMiddlewareAutenticacionPoneElUsuarioEnElContexto
+--- PASS: TestMiddlewareAutenticacionPoneElUsuarioEnElContexto (0.00s)
+=== RUN   TestMiddlewareAutenticacionBloqueaSinLlamarAlHandler
+--- PASS: TestMiddlewareAutenticacionBloqueaSinLlamarAlHandler (0.00s)
+=== RUN   TestMiddlewareIgnoraCabecerasQueIntentanSuplantarAlUsuario
+--- PASS: TestMiddlewareIgnoraCabecerasQueIntentanSuplantarAlUsuario (0.00s)
+=== RUN   TestUsuarioIDDesdeContextoUsaClaveDeTipoPropio
+--- PASS: TestUsuarioIDDesdeContextoUsaClaveDeTipoPropio (0.00s)
+=== RUN   TestPreflightCORSNoPideToken
+--- PASS: TestPreflightCORSNoPideToken (0.01s)
+=== RUN   TestLoginLosPrimeros5FallosSon401YElSextoEs429ConRetryAfter
+--- PASS: TestLoginLosPrimeros5FallosSon401YElSextoEs429ConRetryAfter (0.01s)
+=== RUN   TestLoginBloqueadoNoDejaPasarNiConLaContrasenaCorrecta
+--- PASS: TestLoginBloqueadoNoDejaPasarNiConLaContrasenaCorrecta (0.01s)
+=== RUN   TestLoginRetryAfterDescuentaElTiempoQuePasa
+--- PASS: TestLoginRetryAfterDescuentaElTiempoQuePasa (0.01s)
+=== RUN   TestLoginLaVentanaSeCierraYSePuedeReintentar
+--- PASS: TestLoginLaVentanaSeCierraYSePuedeReintentar (0.01s)
+=== RUN   TestLoginExitosoLimpiaElContadorDeEseCorreo
+--- PASS: TestLoginExitosoLimpiaElContadorDeEseCorreo (0.01s)
+=== RUN   TestLoginElLimiteEsPorCorreoYPorIP
+--- PASS: TestLoginElLimiteEsPorCorreoYPorIP (0.01s)
+=== RUN   TestLoginElCorreoSeNormalizaAntesDeContar
+--- PASS: TestLoginElCorreoSeNormalizaAntesDeContar (0.01s)
+=== RUN   TestLoginTambienCuentanLosCorreosQueNoExisten
+--- PASS: TestLoginTambienCuentanLosCorreosQueNoExisten (0.01s)
+=== RUN   TestLoginUnJSONRotoNoSumaIntentos
+--- PASS: TestLoginUnJSONRotoNoSumaIntentos (0.00s)
+=== RUN   TestLoginRespetaLosLimitesConfigurados
+--- PASS: TestLoginRespetaLosLimitesConfigurados (0.01s)
+=== RUN   TestLoginElBloqueoSeRegistraSinCorreoCompletoYConElMismoRequestID
+--- PASS: TestLoginElBloqueoSeRegistraSinCorreoCompletoYConElMismoRequestID (0.01s)
+=== RUN   TestLoginSiElLimitadorFallaElLoginSigueFuncionandoYSeAvisa
+--- PASS: TestLoginSiElLimitadorFallaElLoginSigueFuncionandoYSeAvisa (0.01s)
+=== RUN   TestLoginSinLimitadorConfiguradoUsaUnoEnMemoria
+--- PASS: TestLoginSinLimitadorConfiguradoUsaUnoEnMemoria (0.01s)
+=== RUN   TestLoginElLimitadorEnMemoriaCumpleElPuerto
+--- PASS: TestLoginElLimitadorEnMemoriaCumpleElPuerto (0.00s)
+=== RUN   TestRetryAfterEstaExpuestoPorCORSEnLaRespuestaReal429
+--- PASS: TestRetryAfterEstaExpuestoPorCORSEnLaRespuestaReal429 (0.01s)
+=== RUN   TestRegistroUnaLineaPorPeticionConPatronDeRutaYRequestID
+--- PASS: TestRegistroUnaLineaPorPeticionConPatronDeRutaYRequestID (0.00s)
+=== RUN   TestRegistroSinSesionNoInventaUsuario
+--- PASS: TestRegistroSinSesionNoInventaUsuario (0.00s)
+=== RUN   TestRegistroElNivelDependeDelCodigo
+--- PASS: TestRegistroElNivelDependeDelCodigo (0.00s)
+=== RUN   TestRegistroContabilizaLosBytesEscritos
+--- PASS: TestRegistroContabilizaLosBytesEscritos (0.00s)
+=== RUN   TestRegistroUnPanicSeVuelve500ErrorYQuedaRegistrado
+
+ panic: explota
+ 
+ -> github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/httpapi.TestRegistroUnPanicSeVuelve500ErrorYQuedaRegistrado.func1.1
+ ->   /Users/albertolopez/Repositorios/backend-go/tercer-parcial/api/internal/httpapi/observabilidad_test.go:141
+
+    net/http.HandlerFunc.ServeHTTP
+      /opt/homebrew/Cellar/go/1.26.5/libexec/src/net/http/server.go:2286
+    github.com/go-chi/chi/v5.(*Mux).routeHTTP
+      /Users/albertolopez/go/pkg/mod/github.com/go-chi/chi/v5@v5.5.0/mux.go:491
+    net/http.HandlerFunc.ServeHTTP
+      /opt/homebrew/Cellar/go/1.26.5/libexec/src/net/http/server.go:2286
+    github.com/go-chi/chi/v5/middleware.Recoverer.func1
+      /Users/albertolopez/go/pkg/mod/github.com/go-chi/chi/v5@v5.5.0/middleware/recoverer.go:45
+    net/http.HandlerFunc.ServeHTTP
+      /opt/homebrew/Cellar/go/1.26.5/libexec/src/net/http/server.go:2286
+    github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/httpapi.enrutadorMedido.middlewareObservabilidad.func1.1
+      /Users/albertolopez/Repositorios/backend-go/tercer-parcial/api/internal/httpapi/observabilidad.go:140
+    net/http.HandlerFunc.ServeHTTP
+      /opt/homebrew/Cellar/go/1.26.5/libexec/src/net/http/server.go:2286
+    github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/httpapi.middlewareRequestID.func1
+      /Users/albertolopez/Repositorios/backend-go/tercer-parcial/api/internal/httpapi/middleware.go:38
+    net/http.HandlerFunc.ServeHTTP
+      /opt/homebrew/Cellar/go/1.26.5/libexec/src/net/http/server.go:2286
+    github.com/go-chi/chi/v5.(*Mux).ServeHTTP
+      /Users/albertolopez/go/pkg/mod/github.com/go-chi/chi/v5@v5.5.0/mux.go:90
+    github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/httpapi.TestRegistroUnPanicSeVuelve500ErrorYQuedaRegistrado
+      /Users/albertolopez/Repositorios/backend-go/tercer-parcial/api/internal/httpapi/observabilidad_test.go:144
+    testing.tRunner
+      /opt/homebrew/Cellar/go/1.26.5/libexec/src/testing/testing.go:2036
+    created by testing.(*T).Run in goroutine 1
+      /opt/homebrew/Cellar/go/1.26.5/libexec/src/testing/testing.go:2101
+    
+--- PASS: TestRegistroUnPanicSeVuelve500ErrorYQuedaRegistrado (0.00s)
+=== RUN   TestRegistroRutaInexistenteUsaUnaEtiquetaFijaNoLaRutaCrudaDelAtacante
+--- PASS: TestRegistroRutaInexistenteUsaUnaEtiquetaFijaNoLaRutaCrudaDelAtacante (0.00s)
+=== RUN   TestRegistroLasRutasDeInfraestructuraSoloSalenEnDebug
+--- PASS: TestRegistroLasRutasDeInfraestructuraSoloSalenEnDebug (0.01s)
+=== RUN   TestRegistroElGaugeDePeticionesEnVueloSubeYBaja
+--- PASS: TestRegistroElGaugeDePeticionesEnVueloSubeYBaja (0.00s)
+=== RUN   TestRequestIDSeRespetaSiEsSeguroYSeRegeneraSiNo
+--- PASS: TestRequestIDSeRespetaSiEsSeguroYSeRegeneraSiNo (0.00s)
+=== RUN   TestElLogNuncaContieneSecretos
+--- PASS: TestElLogNuncaContieneSecretos (0.01s)
+=== RUN   TestMetricasExponeLasCuatroSenalesYControlaLaCardinalidad
+--- PASS: TestMetricasExponeLasCuatroSenalesYControlaLaCardinalidad (0.00s)
+=== RUN   TestMetricasCuentaErrores5xxConSuPropioContador
+--- PASS: TestMetricasCuentaErrores5xxConSuPropioContador (0.00s)
+=== RUN   TestMetricasNoEsPublicoEnNingunEntornoSalvoDesarrollo
+--- PASS: TestMetricasNoEsPublicoEnNingunEntornoSalvoDesarrollo (0.04s)
+=== RUN   TestMetricasElTokenNoSeEscribeEnElLog
+--- PASS: TestMetricasElTokenNoSeEscribeEnElLog (0.00s)
+=== RUN   TestRecuperarRegistraElPanicEnElLogEstructuradoYResponde500
+--- PASS: TestRecuperarRegistraElPanicEnElLogEstructuradoYResponde500 (0.00s)
+=== RUN   TestSaludVivoNoTocaLasDependencias
+--- PASS: TestSaludVivoNoTocaLasDependencias (0.00s)
+=== RUN   TestSaludListoSigueDandoElContratoDelCliente
+--- PASS: TestSaludListoSigueDandoElContratoDelCliente (0.00s)
+=== RUN   TestSaludBaseCaidaEs503ConElComponenteMarcado
+--- PASS: TestSaludBaseCaidaEs503ConElComponenteMarcado (0.00s)
+=== RUN   TestSaludRespetaElPlazoConfiguradoCuandoLaBaseSeCuelga
+--- PASS: TestSaludRespetaElPlazoConfiguradoCuandoLaBaseSeCuelga (0.15s)
+=== RUN   TestSaludSinPlazoConfiguradoUsaDosSegundos
+--- PASS: TestSaludSinPlazoConfiguradoUsaDosSegundos (2.01s)
+=== RUN   TestSaludUnaSondaLentaNoHaceEsperarALasDemasPeroSiSeMarca
+--- PASS: TestSaludUnaSondaLentaNoHaceEsperarALasDemasPeroSiSeMarca (0.21s)
+=== RUN   TestSaludRegistraLosCambiosDeEstadoUnaSolaVez
+--- PASS: TestSaludRegistraLosCambiosDeEstadoUnaSolaVez (0.01s)
+=== RUN   TestSaludConSondasTodasBien
+--- PASS: TestSaludConSondasTodasBien (0.01s)
+=== RUN   TestSaludConRedisCaidoSigueEn200PeroLoDice
+--- PASS: TestSaludConRedisCaidoSigueEn200PeroLoDice (0.01s)
+=== RUN   TestSaludConBaseDeDatosCaidaEs503
+--- PASS: TestSaludConBaseDeDatosCaidaEs503 (0.01s)
+=== RUN   TestSaludUnaSondaColgadaNoCuelgaLaRespuesta
+--- PASS: TestSaludUnaSondaColgadaNoCuelgaLaRespuesta (2.01s)
+=== RUN   TestSalud
+--- PASS: TestSalud (0.01s)
+=== RUN   TestMiddlewareRequestID
+--- PASS: TestMiddlewareRequestID (0.01s)
+=== RUN   TestCORSYPreflight
+--- PASS: TestCORSYPreflight (0.01s)
+=== RUN   TestCrearTareaPOST
+--- PASS: TestCrearTareaPOST (0.01s)
+=== RUN   TestObtenerTareaGET
+--- PASS: TestObtenerTareaGET (0.01s)
+=== RUN   TestListarTareasFiltrosOrdenPaginacion
+--- PASS: TestListarTareasFiltrosOrdenPaginacion (0.01s)
+=== RUN   TestActualizarPUT
+--- PASS: TestActualizarPUT (0.01s)
+=== RUN   TestActualizarParcialPATCH
+--- PASS: TestActualizarParcialPATCH (0.01s)
+=== RUN   TestEliminarDELETE
+--- PASS: TestEliminarDELETE (0.01s)
+=== RUN   TestTodasLasRutasDeTareasExigenToken
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_token_basura
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_sin_cabecera
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_Bearer_sin_token
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_esquema_Basic
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_token_mal_formado
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_firma_alterada
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_firmado_con_otro_secreto
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_token_expirado
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_Bearer_con_token_vacio
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_token_sin_esquema
+=== RUN   TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_sin_cabecera
+=== RUN   TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_Bearer_sin_token
+=== RUN   TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_Bearer_con_token_vacio
+=== RUN   TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_token_basura
+=== RUN   TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_token_mal_formado
+=== RUN   TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_token_expirado
+=== RUN   TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_esquema_Basic
+=== RUN   TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_token_sin_esquema
+=== RUN   TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_firma_alterada
+=== RUN   TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_firmado_con_otro_secreto
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_sin_cabecera
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_Bearer_sin_token
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_Bearer_con_token_vacio
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_token_basura
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_token_expirado
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_esquema_Basic
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_token_sin_esquema
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_token_mal_formado
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_firma_alterada
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_firmado_con_otro_secreto
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_token_expirado
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_token_sin_esquema
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_token_basura
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_firma_alterada
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_sin_cabecera
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_Bearer_sin_token
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_Bearer_con_token_vacio
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_esquema_Basic
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_token_mal_formado
+=== RUN   TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_firmado_con_otro_secreto
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_token_basura
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_firmado_con_otro_secreto
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_token_expirado
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_sin_cabecera
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_Bearer_con_token_vacio
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_esquema_Basic
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_token_mal_formado
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_firma_alterada
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_Bearer_sin_token
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_token_sin_esquema
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_firmado_con_otro_secreto
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_token_expirado
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_sin_cabecera
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_esquema_Basic
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_token_basura
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_token_mal_formado
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_firma_alterada
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_Bearer_sin_token
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_Bearer_con_token_vacio
+=== RUN   TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_token_sin_esquema
+=== RUN   TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_firmado_con_otro_secreto
+=== RUN   TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_Bearer_con_token_vacio
+=== RUN   TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_firma_alterada
+=== RUN   TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_token_expirado
+=== RUN   TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_sin_cabecera
+=== RUN   TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_Bearer_sin_token
+=== RUN   TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_esquema_Basic
+=== RUN   TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_token_sin_esquema
+=== RUN   TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_token_basura
+=== RUN   TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_token_mal_formado
+--- PASS: TestTodasLasRutasDeTareasExigenToken (0.01s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_token_basura (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_sin_cabecera (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_Bearer_sin_token (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_esquema_Basic (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_token_mal_formado (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_firma_alterada (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_firmado_con_otro_secreto (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_token_expirado (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_Bearer_con_token_vacio (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas_/_token_sin_esquema (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_sin_cabecera (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_Bearer_sin_token (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_Bearer_con_token_vacio (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_token_basura (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_token_mal_formado (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_token_expirado (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_esquema_Basic (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_token_sin_esquema (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_firma_alterada (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/POST_/api/tareas_/_firmado_con_otro_secreto (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_sin_cabecera (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_Bearer_sin_token (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_Bearer_con_token_vacio (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_token_basura (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_token_expirado (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_esquema_Basic (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_token_sin_esquema (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_token_mal_formado (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_firma_alterada (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/resumen_/_firmado_con_otro_secreto (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_token_expirado (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_token_sin_esquema (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_token_basura (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_firma_alterada (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_sin_cabecera (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_Bearer_sin_token (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_Bearer_con_token_vacio (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_esquema_Basic (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_token_mal_formado (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/GET_/api/tareas/1_/_firmado_con_otro_secreto (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_token_basura (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_firmado_con_otro_secreto (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_token_expirado (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_sin_cabecera (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_Bearer_con_token_vacio (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_esquema_Basic (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_token_mal_formado (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_firma_alterada (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_Bearer_sin_token (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PUT_/api/tareas/1_/_token_sin_esquema (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_firmado_con_otro_secreto (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_token_expirado (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_sin_cabecera (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_esquema_Basic (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_token_basura (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_token_mal_formado (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_firma_alterada (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_Bearer_sin_token (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_Bearer_con_token_vacio (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/PATCH_/api/tareas/1_/_token_sin_esquema (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_firmado_con_otro_secreto (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_Bearer_con_token_vacio (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_firma_alterada (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_token_expirado (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_sin_cabecera (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_Bearer_sin_token (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_esquema_Basic (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_token_sin_esquema (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_token_basura (0.00s)
+    --- PASS: TestTodasLasRutasDeTareasExigenToken/DELETE_/api/tareas/1_/_token_mal_formado (0.00s)
+=== RUN   TestSaludYAuthPublicasNoExigenToken
+--- PASS: TestSaludYAuthPublicasNoExigenToken (0.01s)
+=== RUN   TestAislamientoPorUsuarioHTTP
+=== RUN   TestAislamientoPorUsuarioHTTP/GET
+=== RUN   TestAislamientoPorUsuarioHTTP/PUT
+=== RUN   TestAislamientoPorUsuarioHTTP/PATCH
+=== RUN   TestAislamientoPorUsuarioHTTP/DELETE
+--- PASS: TestAislamientoPorUsuarioHTTP (0.01s)
+    --- PASS: TestAislamientoPorUsuarioHTTP/GET (0.00s)
+    --- PASS: TestAislamientoPorUsuarioHTTP/PUT (0.00s)
+    --- PASS: TestAislamientoPorUsuarioHTTP/PATCH (0.00s)
+    --- PASS: TestAislamientoPorUsuarioHTTP/DELETE (0.00s)
+=== RUN   TestListaYResumenSoloMuestranLoPropio
+--- PASS: TestListaYResumenSoloMuestranLoPropio (0.01s)
+=== RUN   TestSuplantarAlUsuarioPorCabeceraOParametroNoFunciona
+--- PASS: TestSuplantarAlUsuarioPorCabeceraOParametroNoFunciona (0.01s)
+=== RUN   TestCrearAsignaLaTareaAlUsuarioDelTokenIgnorandoElCuerpo
+--- PASS: TestCrearAsignaLaTareaAlUsuarioDelTokenIgnorandoElCuerpo (0.01s)
+=== RUN   TestResumenContadoresYForma
+--- PASS: TestResumenContadoresYForma (0.01s)
+=== RUN   TestResumenDeUsuarioSinTareasEsCeros
+--- PASS: TestResumenDeUsuarioSinTareasEsCeros (0.01s)
+=== RUN   TestResumenNoSeConfundeConLaRutaConId
+--- PASS: TestResumenNoSeConfundeConLaRutaConId (0.01s)
+=== RUN   TestExpirarElTokenCortaElAccesoATareas
+--- PASS: TestExpirarElTokenCortaElAccesoATareas (0.01s)
+PASS
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/httpapi	5.631s
+=== RUN   TestMemoriaSinFallosDevuelveCero
+--- PASS: TestMemoriaSinFallosDevuelveCero (0.00s)
+=== RUN   TestMemoriaCuentaFallosYMideLaVentana
+--- PASS: TestMemoriaCuentaFallosYMideLaVentana (0.00s)
+=== RUN   TestMemoriaLaVentanaEsFijaYUnFalloNuevoNoLaExtiende
+--- PASS: TestMemoriaLaVentanaEsFijaYUnFalloNuevoNoLaExtiende (0.00s)
+=== RUN   TestMemoriaLaVentanaSeCierraSola
+--- PASS: TestMemoriaLaVentanaSeCierraSola (0.00s)
+=== RUN   TestMemoriaLimpiarYClavesIndependientes
+--- PASS: TestMemoriaLimpiarYClavesIndependientes (0.00s)
+=== RUN   TestMemoriaEsSeguraConConcurrencia
+--- PASS: TestMemoriaEsSeguraConConcurrencia (0.00s)
+=== RUN   TestRedisCuentaFallosConVentanaReal
+--- PASS: TestRedisCuentaFallosConVentanaReal (0.01s)
+=== RUN   TestRedisLaVentanaNoSeExtiendeConNuevosFallos
+--- PASS: TestRedisLaVentanaNoSeExtiendeConNuevosFallos (0.31s)
+=== RUN   TestRedisLaVentanaCaducaDeVerdad
+--- PASS: TestRedisLaVentanaCaducaDeVerdad (0.46s)
+=== RUN   TestRedisLimpiar
+--- PASS: TestRedisLimpiar (0.00s)
+=== RUN   TestRedisCaidoDevuelveError
+redis: 2026/12/12 06:49:04 pool.go:914: redis: connection pool: failed to dial after 1 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+redis: 2026/12/12 06:49:04 pool.go:914: redis: connection pool: failed to dial after 1 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+redis: 2026/12/12 06:49:04 pool.go:914: redis: connection pool: failed to dial after 1 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+--- PASS: TestRedisCaidoDevuelveError (0.00s)
+=== RUN   TestRespaldoUsaElPrincipalMientrasFunciona
+--- PASS: TestRespaldoUsaElPrincipalMientrasFunciona (0.00s)
+=== RUN   TestRespaldoDegradaAMemoriaYLoDiceUnaSolaVez
+--- PASS: TestRespaldoDegradaAMemoriaYLoDiceUnaSolaVez (0.00s)
+=== RUN   TestRespaldoVuelveAlPrincipalYLoDice
+--- PASS: TestRespaldoVuelveAlPrincipalYLoDice (0.00s)
+PASS
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/limitador	1.208s
+=== RUN   TestMetricasMetodosRarosSeAgrupanEnOTRO
+--- PASS: TestMetricasMetodosRarosSeAgrupanEnOTRO (0.00s)
+=== RUN   TestMetricasTraficoPorPatronMetodoYCodigo
+--- PASS: TestMetricasTraficoPorPatronMetodoYCodigo (0.00s)
+=== RUN   TestMetricasLatenciaEsUnHistogramaConLasCubetasDeclaradas
+--- PASS: TestMetricasLatenciaEsUnHistogramaConLasCubetasDeclaradas (0.00s)
+=== RUN   TestMetricasErroresSoloCuentan5xx
+--- PASS: TestMetricasErroresSoloCuentan5xx (0.00s)
+=== RUN   TestMetricasPeticionesEnVuelo
+--- PASS: TestMetricasPeticionesEnVuelo (0.00s)
+=== RUN   TestMetricasIncluyenElRuntimeDeGo
+--- PASS: TestMetricasIncluyenElRuntimeDeGo (0.00s)
+=== RUN   TestMetricasCadaInstanciaTieneSuPropioRegistro
+--- PASS: TestMetricasCadaInstanciaTieneSuPropioRegistro (0.00s)
+=== RUN   TestEnmascararCorreo
+--- PASS: TestEnmascararCorreo (0.00s)
+=== RUN   TestRedactorOcultaAtributosSensiblesPorNombre
+--- PASS: TestRedactorOcultaAtributosSensiblesPorNombre (0.00s)
+=== RUN   TestRedactorRespetaLoQueNoEsSensible
+--- PASS: TestRedactorRespetaLoQueNoEsSensible (0.00s)
+=== RUN   TestRedactorEnmascaraCorreosEnAtributosYEnTexto
+--- PASS: TestRedactorEnmascaraCorreosEnAtributosYEnTexto (0.00s)
+=== RUN   TestRedactorLimpiaSecretosDentroDeTextoLibre
+--- PASS: TestRedactorLimpiaSecretosDentroDeTextoLibre (0.00s)
+=== RUN   TestRedactorAlcanzaGruposYAtributosPersistentes
+--- PASS: TestRedactorAlcanzaGruposYAtributosPersistentes (0.00s)
+=== RUN   TestContextoAgregaRequestIDALasLineasDeLaPeticion
+--- PASS: TestContextoAgregaRequestIDALasLineasDeLaPeticion (0.00s)
+=== RUN   TestNuevoLoggerJSONFiltraPorNivelYRedacta
+--- PASS: TestNuevoLoggerJSONFiltraPorNivelYRedacta (0.00s)
+=== RUN   TestNuevoLoggerTextoEsLegibleYTambienRedacta
+--- PASS: TestNuevoLoggerTextoEsLegibleYTambienRedacta (0.00s)
+PASS
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/observabilidad	1.605s
+=== RUN   TestAislamientoPorUsuarioEnTodasLasOperaciones
+--- PASS: TestAislamientoPorUsuarioEnTodasLasOperaciones (0.05s)
+=== RUN   TestListarYContarSoloTareasDelUsuario
+--- PASS: TestListarYContarSoloTareasDelUsuario (0.04s)
+=== RUN   TestCrearConUsuarioInexistenteFalla
+--- PASS: TestCrearConUsuarioInexistenteFalla (0.02s)
+=== RUN   TestBorrarUsuarioBorraSusTareasEnCascada
+--- PASS: TestBorrarUsuarioBorraSusTareasEnCascada (0.03s)
+=== RUN   TestResumenContadoresYVencidas
+--- PASS: TestResumenContadoresYVencidas (0.03s)
+=== RUN   TestUsuarioRepoCrearYBuscar
+--- PASS: TestUsuarioRepoCrearYBuscar (0.02s)
+=== RUN   TestUsuarioRepoCorreoDuplicadoEsErrDuplicado
+--- PASS: TestUsuarioRepoCorreoDuplicadoEsErrDuplicado (0.02s)
+=== RUN   TestMigracion2ConservaTareasPreexistentesAsignandolasAUnUsuarioHuerfano
+--- PASS: TestMigracion2ConservaTareasPreexistentesAsignandolasAUnUsuarioHuerfano (0.03s)
+=== RUN   TestMigracion2EnBaseVaciaNoCreaUsuarios
+--- PASS: TestMigracion2EnBaseVaciaNoCreaUsuarios (0.02s)
+=== RUN   TestMigracion2DownYDeNuevoUp
+--- PASS: TestMigracion2DownYDeNuevoUp (0.03s)
+=== RUN   TestRepoPGCRUD
+--- PASS: TestRepoPGCRUD (0.02s)
+=== RUN   TestRepoPGListarFiltrosOrdenYPaginacion
+--- PASS: TestRepoPGListarFiltrosOrdenYPaginacion (0.02s)
+PASS
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/repository	2.213s
+=== RUN   TestRegistrarCreaUsuarioConHashBcrypt
+--- PASS: TestRegistrarCreaUsuarioConHashBcrypt (0.00s)
+=== RUN   TestRegistrarValidaYNoGuarda
+--- PASS: TestRegistrarValidaYNoGuarda (0.00s)
+=== RUN   TestRegistrarCorreoRepetidoEsDuplicado
+--- PASS: TestRegistrarCorreoRepetidoEsDuplicado (0.00s)
+=== RUN   TestRegistrarPropagaErroresInesperadosDelRepositorio
+--- PASS: TestRegistrarPropagaErroresInesperadosDelRepositorio (0.00s)
+=== RUN   TestIniciarSesionCorrecto
+--- PASS: TestIniciarSesionCorrecto (0.00s)
+=== RUN   TestIniciarSesionCredencialesMalasNoRevelanQueFallo
+--- PASS: TestIniciarSesionCredencialesMalasNoRevelanQueFallo (0.00s)
+=== RUN   TestIniciarSesionSiempreHaceUnaComparacionBcrypt
+--- PASS: TestIniciarSesionSiempreHaceUnaComparacionBcrypt (0.01s)
+=== RUN   TestIniciarSesionUsuarioSinHashValidoNoEntra
+--- PASS: TestIniciarSesionUsuarioSinHashValidoNoEntra (0.00s)
+=== RUN   TestIniciarSesionErrorDeBaseDeDatosNoSeDisfrazaDeCredencialesMalas
+--- PASS: TestIniciarSesionErrorDeBaseDeDatosNoSeDisfrazaDeCredencialesMalas (0.00s)
+=== RUN   TestIniciarSesionCamposVaciosSonCredencialesInvalidas
+--- PASS: TestIniciarSesionCamposVaciosSonCredencialesInvalidas (0.00s)
+=== RUN   TestUsuarioActual
+--- PASS: TestUsuarioActual (0.00s)
+=== RUN   TestValidarToken
+--- PASS: TestValidarToken (0.00s)
+=== RUN   TestNuevoAuthServicePropagaFalloDelHasher
+--- PASS: TestNuevoAuthServicePropagaFalloDelHasher (0.00s)
+=== RUN   TestResumenSinCacheLeeSiempreDelRepositorio
+--- PASS: TestResumenSinCacheLeeSiempreDelRepositorio (0.00s)
+=== RUN   TestResumenFallaEnCacheLuegoAcierta
+--- PASS: TestResumenFallaEnCacheLuegoAcierta (0.00s)
+=== RUN   TestResumenLaCacheEsPorUsuario
+--- PASS: TestResumenLaCacheEsPorUsuario (0.00s)
+=== RUN   TestResumenDegradaSiRedisFalla
+=== RUN   TestResumenDegradaSiRedisFalla/falla_la_lectura
+=== RUN   TestResumenDegradaSiRedisFalla/falla_la_escritura
+--- PASS: TestResumenDegradaSiRedisFalla (0.00s)
+    --- PASS: TestResumenDegradaSiRedisFalla/falla_la_lectura (0.00s)
+    --- PASS: TestResumenDegradaSiRedisFalla/falla_la_escritura (0.00s)
+=== RUN   TestEscriturasInvalidanLaCacheDelUsuario
+=== RUN   TestEscriturasInvalidanLaCacheDelUsuario/ActualizarParcial
+=== RUN   TestEscriturasInvalidanLaCacheDelUsuario/Eliminar
+=== RUN   TestEscriturasInvalidanLaCacheDelUsuario/Crear
+=== RUN   TestEscriturasInvalidanLaCacheDelUsuario/Actualizar
+--- PASS: TestEscriturasInvalidanLaCacheDelUsuario (0.00s)
+    --- PASS: TestEscriturasInvalidanLaCacheDelUsuario/ActualizarParcial (0.00s)
+    --- PASS: TestEscriturasInvalidanLaCacheDelUsuario/Eliminar (0.00s)
+    --- PASS: TestEscriturasInvalidanLaCacheDelUsuario/Crear (0.00s)
+    --- PASS: TestEscriturasInvalidanLaCacheDelUsuario/Actualizar (0.00s)
+=== RUN   TestEscrituraFallidaNoInvalida
+--- PASS: TestEscrituraFallidaNoInvalida (0.00s)
+=== RUN   TestFalloAlInvalidarNoRompeLaEscritura
+--- PASS: TestFalloAlInvalidarNoRompeLaEscritura (0.00s)
+=== RUN   TestElServicioPasaElUsuarioAlRepositorioEnTodasLasOperaciones
+--- PASS: TestElServicioPasaElUsuarioAlRepositorioEnTodasLasOperaciones (0.00s)
+=== RUN   TestAislamientoEntreUsuariosEnElServicio
+--- PASS: TestAislamientoEntreUsuariosEnElServicio (0.00s)
+=== RUN   TestResumenTrasFalloDeInvalidacionNoSirveElDatoViejo
+--- PASS: TestResumenTrasFalloDeInvalidacionNoSirveElDatoViejo (0.00s)
+=== RUN   TestSospechaNoAfectaAOtrosUsuarios
+--- PASS: TestSospechaNoAfectaAOtrosUsuarios (0.00s)
+=== RUN   TestSiRedisSigueCaidoLaSospechaSeMantiene
+--- PASS: TestSiRedisSigueCaidoLaSospechaSeMantiene (0.00s)
+=== RUN   TestLaSospechaCaducaConElTTLPorqueLaClaveViejaYaNoExiste
+--- PASS: TestLaSospechaCaducaConElTTLPorqueLaClaveViejaYaNoExiste (0.00s)
+=== RUN   TestSinCacheNuncaHaySospechas
+--- PASS: TestSinCacheNuncaHaySospechas (0.00s)
+=== RUN   TestLaSospechaYSuReparacionSeRegistranConElRequestID
+--- PASS: TestLaSospechaYSuReparacionSeRegistranConElRequestID (0.00s)
+=== RUN   TestCrearPonePrioridadMediaPorDefecto
+--- PASS: TestCrearPonePrioridadMediaPorDefecto (0.00s)
+=== RUN   TestCrearRechazaDatosInvalidos
+--- PASS: TestCrearRechazaDatosInvalidos (0.00s)
+=== RUN   TestListarAplicaFiltrosOrdenYPaginacion
+--- PASS: TestListarAplicaFiltrosOrdenYPaginacion (0.00s)
+=== RUN   TestObtenerNoEncontrado
+--- PASS: TestObtenerNoEncontrado (0.00s)
+=== RUN   TestActualizarCompleto
+--- PASS: TestActualizarCompleto (0.00s)
+=== RUN   TestActualizarParcialNoBorraCamposAusentesYDistinguirNull
+--- PASS: TestActualizarParcialNoBorraCamposAusentesYDistinguirNull (0.00s)
+=== RUN   TestEliminar
+--- PASS: TestEliminar (0.00s)
+PASS
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/service	2.181s

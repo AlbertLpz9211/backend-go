@@ -1,0 +1,39 @@
+File: api
+Build ID: e281c4be3a212488ae5c5e9b8b6caa33fcf59805
+Type: cpu
+Time: 2026-12-12 05:52:22 MST
+Duration: 30s, Total samples = 6.89s (22.97%)
+Showing nodes accounting for 1.92s, 27.87% of 6.89s total
+Dropped 464 nodes (cum <= 0.03s)
+Showing top 30 nodes out of 299
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      5.31s 77.07%  net/http.(*conn).serve
+         0     0%     0%      3.91s 56.75%  github.com/go-chi/chi/v5.(*Mux).ServeHTTP
+         0     0%     0%      3.91s 56.75%  net/http.serverHandler.ServeHTTP
+         0     0%     0%      3.88s 56.31%  github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/httpapi.middlewareRequestID.func1
+     0.01s  0.15%  0.15%      3.88s 56.31%  net/http.HandlerFunc.ServeHTTP
+         0     0%  0.15%      3.79s 55.01%  github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/httpapi.NuevoEnrutador.middlewareObservabilidad.func5.1
+     0.01s  0.15%  0.29%      3.22s 46.73%  github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/httpapi.NuevoEnrutador.middlewareRecuperar.func6.1
+         0     0%  0.29%      3.22s 46.73%  github.com/go-chi/cors.(*Cors).Handler-fm.(*Cors).Handler.func1
+     0.01s  0.15%  0.44%      3.21s 46.59%  github.com/go-chi/chi/v5.(*Mux).routeHTTP
+         0     0%  0.44%      3.15s 45.72%  github.com/go-chi/chi/v5.(*Mux).Mount.func1
+     0.01s  0.15%  0.58%      3.14s 45.57%  github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/httpapi.NuevoEnrutador.middlewareAutenticacion.func10.1
+     1.85s 26.85% 27.43%      1.85s 26.85%  internal/runtime/syscall/linux.Syscall6
+         0     0% 27.43%      1.80s 26.12%  internal/poll.ignoringEINTRIO (inline)
+     0.01s  0.15% 27.58%      1.79s 25.98%  syscall.Syscall
+         0     0% 27.58%      1.61s 23.37%  syscall.RawSyscall6
+         0     0% 27.58%      1.57s 22.79%  github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/httpapi.(*tareasHandler).listar
+         0     0% 27.58%      1.41s 20.46%  internal/poll.(*FD).Write
+         0     0% 27.58%      1.39s 20.17%  syscall.Write (inline)
+         0     0% 27.58%      1.39s 20.17%  syscall.write
+         0     0% 27.58%      1.26s 18.29%  net.(*conn).Write
+     0.01s  0.15% 27.72%      1.26s 18.29%  net.(*netFD).Write
+     0.01s  0.15% 27.87%      1.10s 15.97%  github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/repository.(*TareaRepoPG).Listar
+         0     0% 27.87%      1.10s 15.97%  github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/service.(*TareaService).Listar
+         0     0% 27.87%      1.10s 15.97%  runtime.mcall
+         0     0% 27.87%      1.07s 15.53%  runtime.park_m
+         0     0% 27.87%      1.06s 15.38%  runtime.schedule
+         0     0% 27.87%         1s 14.51%  runtime.findRunnable
+         0     0% 27.87%      0.99s 14.37%  github.com/jackc/pgx/v5.(*Conn).Query
+         0     0% 27.87%      0.89s 12.92%  github.com/jackc/pgx/v5/pgconn.(*PgConn).ExecStatement
+         0     0% 27.87%      0.83s 12.05%  runtime.systemstack

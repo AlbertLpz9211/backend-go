@@ -1,0 +1,19 @@
+ANALYZE
+        indexrelname         | pg_size_pretty 
+-----------------------------+----------------
+ idx_tareas_titulo_trgm      | 11 MB
+ idx_tareas_descripcion_trgm | 10200 kB
+ idx_tareas_usuario_creada   | 6184 kB
+ tareas_pkey                 | 4928 kB
+ idx_tareas_prioridad        | 2648 kB
+ idx_tareas_completada       | 2600 kB
+ idx_tareas_vence            | 2576 kB
+ idx_tareas_titulo           | 2576 kB
+ idx_tareas_creada           | 2280 kB
+(9 rows)
+
+ tabla | indices 
+-------+---------
+ 41 MB | 44 MB
+(1 row)
+

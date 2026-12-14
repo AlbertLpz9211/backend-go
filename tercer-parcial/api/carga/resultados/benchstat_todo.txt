@@ -1,0 +1,85 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/httpapi
+cpu: Apple M1 Pro
+                                                │ bench_todo.txt │
+                                                │     sec/op     │
+ResponderJSON/tareas_1-10                            806.8n ± 1%
+ResponderJSON/tareas_20-10                           12.04µ ± 2%
+ResponderJSON/tareas_100-10                          58.25µ ± 2%
+MiddlewareObservabilidad/base_sin_middleware-10      262.6n ± 3%
+MiddlewareObservabilidad/con_observabilidad-10       5.062µ ± 2%
+CostoObservarSin-10                                  1.502µ ± 1%
+CostoObservarCon-10                                  5.540µ ± 1%
+geomean                                              3.486µ
+
+                                                │ bench_todo.txt │
+                                                │      B/op      │
+ResponderJSON/tareas_1-10                             481.0 ± 0%
+ResponderJSON/tareas_20-10                          7.198Ki ± 0%
+ResponderJSON/tareas_100-10                         36.17Ki ± 0%
+MiddlewareObservabilidad/base_sin_middleware-10       704.0 ± 0%
+MiddlewareObservabilidad/con_observabilidad-10      2.462Ki ± 0%
+CostoObservarSin-10                                 2.188Ki ± 0%
+CostoObservarCon-10                                 3.561Ki ± 0%
+geomean                                             2.872Ki
+
+                                                │ bench_todo.txt │
+                                                │   allocs/op    │
+ResponderJSON/tareas_1-10                             6.000 ± 0%
+ResponderJSON/tareas_20-10                            44.00 ± 0%
+ResponderJSON/tareas_100-10                           204.0 ± 0%
+MiddlewareObservabilidad/base_sin_middleware-10       4.000 ± 0%
+MiddlewareObservabilidad/con_observabilidad-10        68.00 ± 0%
+CostoObservarSin-10                                   21.00 ± 0%
+CostoObservarCon-10                                   78.00 ± 0%
+geomean                                               30.40
+
+pkg: github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/repository
+                                                 │ bench_todo.txt │
+                                                 │     sec/op     │
+ConstruirConsultasListado/sin_filtros-10              345.0n ± 1%
+ConstruirConsultasListado/estado_orden_pagina-10      427.1n ± 1%
+ConstruirConsultasListado/con_texto_acentuado-10      1.914µ ± 2%
+ResumenPostgres/una_consulta_FILTER-10                1.214m ± 1%
+ResumenPostgres/cuatro_COUNT-10                       3.236m ± 3%
+geomean                                               16.18µ
+
+                                                 │ bench_todo.txt │
+                                                 │      B/op      │
+ConstruirConsultasListado/sin_filtros-10               400.0 ± 0%
+ConstruirConsultasListado/estado_orden_pagina-10       608.0 ± 0%
+ConstruirConsultasListado/con_texto_acentuado-10     8.592Ki ± 0%
+ResumenPostgres/una_consulta_FILTER-10                 597.0 ± 0%
+ResumenPostgres/cuatro_COUNT-10                      1.677Ki ± 1%
+geomean                                              1.143Ki
+
+                                                 │ bench_todo.txt │
+                                                 │   allocs/op    │
+ConstruirConsultasListado/sin_filtros-10               9.000 ± 0%
+ConstruirConsultasListado/estado_orden_pagina-10       12.00 ± 0%
+ConstruirConsultasListado/con_texto_acentuado-10       26.00 ± 0%
+ResumenPostgres/una_consulta_FILTER-10                 7.000 ± 0%
+ResumenPostgres/cuatro_COUNT-10                        25.00 ± 0%
+geomean                                                13.75
+
+pkg: github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/service
+                                               │ bench_todo.txt │
+                                               │     sec/op     │
+ResumenServicio/acierto_de_cache-10                 13.84n ± 1%
+ResumenServicio/fallo_de_cache_va_a_la_base-10      69.89n ± 4%
+geomean                                             31.10n
+
+                                               │ bench_todo.txt │
+                                               │      B/op      │
+ResumenServicio/acierto_de_cache-10                0.000 ± 0%
+ResumenServicio/fallo_de_cache_va_a_la_base-10     44.00 ± 2%
+geomean                                                       ¹
+¹ summaries must be >0 to compute geomean
+
+                                               │ bench_todo.txt │
+                                               │   allocs/op    │
+ResumenServicio/acierto_de_cache-10                0.000 ± 0%
+ResumenServicio/fallo_de_cache_va_a_la_base-10     0.000 ± 0%
+geomean                                                       ¹
+¹ summaries must be >0 to compute geomean

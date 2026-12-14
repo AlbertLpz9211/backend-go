@@ -1,0 +1,28 @@
+=== COUNT del total (con texto) ===
+                                                                                                                                                QUERY PLAN                                              
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=3095.49..3095.50 rows=1 width=8) (actual time=10.079..10.080 rows=1 loops=1)
+   Buffers: shared hit=485
+   ->  Bitmap Heap Scan on tareas  (cost=569.02..3092.96 rows=1011 width=0) (actual time=7.387..10.034 rows=1000 loops=1)
+         Recheck Cond: ((usuario_id = 14) AND ((translate(lower(titulo), 'áàäâãéèëêíìïîóòöôõúùüûñç'::text, 'aaaaaeeeeiiiiooooouuuunc'::text) ~~ '%presentacion%'::text) OR (translate(lower(descripcion)
+         Heap Blocks: exact=255
+         Buffers: shared hit=485
+         ->  BitmapAnd  (cost=569.02..569.02 rows=1011 width=0) (actual time=7.356..7.356 rows=0 loops=1)
+               Buffers: shared hit=230
+               ->  Bitmap Index Scan on idx_tareas_usuario_creada  (cost=0.00..231.43 rows=10001 width=0) (actual time=0.412..0.412 rows=10000 loops=1)
+                     Index Cond: (usuario_id = 14)
+                     Buffers: shared hit=44
+               ->  BitmapOr  (cost=337.09..337.09 rows=20212 width=0) (actual time=6.896..6.897 rows=0 loops=1)
+                     Buffers: shared hit=186
+                     ->  Bitmap Index Scan on idx_tareas_titulo_trgm  (cost=0.00..220.82 rows=20198 width=0) (actual time=6.664..6.664 rows=20001 loops=1)
+                           Index Cond: (translate(lower(titulo), 'áàäâãéèëêíìïîóòöôõúùüûñç'::text, 'aaaaaeeeeiiiiooooouuuunc'::text) ~~ '%presentacion%'::text)
+                           Buffers: shared hit=159
+                     ->  Bitmap Index Scan on idx_tareas_descripcion_trgm  (cost=0.00..115.77 rows=13 width=0) (actual time=0.232..0.232 rows=0 loops=1)
+                           Index Cond: (translate(lower(descripcion), 'áàäâãéèëêíìïîóòöôõúùüûñç'::text, 'aaaaaeeeeiiiiooooouuuunc'::text) ~~ '%presentacion%'::text)
+                           Buffers: shared hit=27
+ Planning:
+   Buffers: shared hit=213
+ Planning Time: 0.972 ms
+ Execution Time: 10.200 ms
+(23 rows)
+

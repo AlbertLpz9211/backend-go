@@ -1,0 +1,14 @@
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/auth	2.228s
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/cache	0.835s
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/config	0.612s
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/diagnostico	1.128s
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/domain	1.333s
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/httpapi	5.631s
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/limitador	1.208s
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/observabilidad	1.605s
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/repository	2.213s
+ok  	github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/service	2.181s
+pruebas de nivel superior que pasaron: 200
+con subpruebas (PASS): 342
+SKIP: 0
+FAIL: 0

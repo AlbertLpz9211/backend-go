@@ -1,0 +1,14 @@
+===== par 1: SIN indices =====
+q400_sin_indices	1	422.12	861.22	915.7	1012.72	54450	453.8	0
+===== par 1: CON indices =====
+q400_con_indices	1	25.38	679.76	877.99	1018.37	77958	649.7	0
+===== par 2: SIN indices =====
+q400_sin_indices	1	420.8	852.12	912.99	1023.13	54672	455.6	0
+===== par 2: CON indices =====
+q400_con_indices	1	17.66	651.95	846.88	987.8	81774	681.5	0
+===== par 3: SIN indices =====
+q400_sin_indices	1	410.41	870.85	935.91	1036.53	54846	457.1	0
+===== par 3: CON indices =====
+q400_con_indices	1	15.19	530.71	813.47	1032.35	85860	715.5	0
+===== fin =====
+--- trap: restaurando indices ---

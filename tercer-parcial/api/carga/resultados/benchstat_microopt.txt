@@ -1,0 +1,26 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/repository
+cpu: Apple M1 Pro
+                                                 │ carga/resultados/bench_antes_listado.txt │ carga/resultados/bench_despues_microopt.txt │
+                                                 │                  sec/op                  │       sec/op         vs base                │
+ConstruirConsultasListado/sin_filtros-10                                        345.0n ± 1%           343.3n ± 2%   -0.49% (p=0.027 n=10)
+ConstruirConsultasListado/estado_orden_pagina-10                                427.1n ± 1%           427.2n ± 1%        ~ (p=0.424 n=10)
+ConstruirConsultasListado/con_texto_acentuado-10                                1.914µ ± 2%           1.031µ ± 0%  -46.16% (p=0.000 n=10)
+geomean                                                                         655.8n                532.7n       -18.78%
+
+                                                 │ carga/resultados/bench_antes_listado.txt │ carga/resultados/bench_despues_microopt.txt │
+                                                 │                   B/op                   │       B/op         vs base                  │
+ConstruirConsultasListado/sin_filtros-10                                         400.0 ± 0%          400.0 ± 0%        ~ (p=1.000 n=10) ¹
+ConstruirConsultasListado/estado_orden_pagina-10                                 608.0 ± 0%          608.0 ± 0%        ~ (p=1.000 n=10) ¹
+ConstruirConsultasListado/con_texto_acentuado-10                               8.592Ki ± 0%        1.985Ki ± 0%  -76.89% (p=0.000 n=10)
+geomean                                                                        1.258Ki               790.7       -38.64%
+¹ all samples are equal
+
+                                                 │ carga/resultados/bench_antes_listado.txt │ carga/resultados/bench_despues_microopt.txt │
+                                                 │                allocs/op                 │     allocs/op      vs base                  │
+ConstruirConsultasListado/sin_filtros-10                                         9.000 ± 0%          9.000 ± 0%        ~ (p=1.000 n=10) ¹
+ConstruirConsultasListado/estado_orden_pagina-10                                 12.00 ± 0%          12.00 ± 0%        ~ (p=1.000 n=10) ¹
+ConstruirConsultasListado/con_texto_acentuado-10                                 26.00 ± 0%          19.00 ± 0%  -26.92% (p=0.000 n=10)
+geomean                                                                          14.11               12.71        -9.93%
+¹ all samples are equal

@@ -1,0 +1,5 @@
+silly_curran 27.61% 167.7MiB / 7.75GiB
+api-api-1 30.39% 69.99MiB / 7.75GiB
+api-db-1 826.81% 133.7MiB / 7.75GiB
+api-redis-1 1.29% 10.02MiB / 7.75GiB
+backend-control-plane 11.21% 1.227GiB / 7.75GiB

@@ -15,6 +15,7 @@ import (
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/auth"
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/cache"
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/config"
+	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/diagnostico"
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/httpapi"
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/limitador"
 	"github.com/AlbertLpz9211/backend-go/tercer-parcial/api/internal/observabilidad"
@@ -157,6 +158,20 @@ func ejecutar() error {
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      15 * time.Second,
 		IdleTimeout:       60 * time.Second,
+	}
+
+	// --- pprof (sesion 23) ---
+	// Servidor APARTE, solo si PPROF_DIRECCION esta definida (ver diagnostico.NuevoServidorPprof
+	// para el por que). Si no se define, esta variable es nil y no pasa nada. Un fallo de
+	// pprof se registra pero NO tumba la API: es una herramienta de diagnostico, no el servicio.
+	if srvPprof := diagnostico.NuevoServidorPprofDeEntorno(logger); srvPprof != nil {
+		go func() {
+			slog.Info("pprof escuchando (servidor aparte, no es la API publica)", "pprof_direccion", srvPprof.Addr)
+			if err := srvPprof.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				slog.Error("pprof no pudo arrancar", "error", err)
+			}
+		}()
+		defer srvPprof.Close()
 	}
 
 	errSrv := make(chan error, 1)

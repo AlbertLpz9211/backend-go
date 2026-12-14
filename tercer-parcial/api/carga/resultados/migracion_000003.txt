@@ -1,0 +1,7 @@
+Timing is on.
+CREATE EXTENSION
+Time: 24.567 ms
+CREATE INDEX
+Time: 1488.644 ms (00:01.489)
+CREATE INDEX
+Time: 3187.503 ms (00:03.188)
